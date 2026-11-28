@@ -1,0 +1,48 @@
+name: Daily Telegram Report
+
+on:
+  schedule:
+    # 21:05 UTC = 00:05 in Ethiopia (Africa/Addis_Ababa), every day.
+    - cron: "5 21 * * *"
+  workflow_dispatch:
+    inputs:
+      report_date:
+        description: "Optional Ethiopia report date (YYYY-MM-DD). Leave empty for today."
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kfx-daily-telegram-report
+  cancel-in-progress: false
+
+jobs:
+  send-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Send daily report to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          REPORT_DATE: ${{ github.event.inputs.report_date }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            python -m fxbot.daily_report --yesterday
+          elif [ -n "$REPORT_DATE" ]; then
+            python -m fxbot.daily_report --date "$REPORT_DATE"
+          else
+            python -m fxbot.daily_report
+          fi
