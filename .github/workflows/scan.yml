@@ -49,7 +49,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # Force-add tracker files because .state is ignored by .gitignore
           git add -f .state/trades.json .state/seen.json
 
           if git diff --cached --quiet; then
@@ -61,4 +60,4 @@ jobs:
 
           git pull --rebase origin "$BRANCH_NAME"
           git push origin "HEAD:$BRANCH_NAME"
-          
+
