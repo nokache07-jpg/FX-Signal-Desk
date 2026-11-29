@@ -1,5 +1,5 @@
 
-"""Live scanner with automatic signal outcome tracking."""
+"""Live KFX SMC scanner with automatic signal outcome tracking."""
 from __future__ import annotations
 
 import json
@@ -8,78 +8,57 @@ import os
 import pandas as pd
 
 from . import DEFAULT_SYMBOLS
-from .analysis import analyze, format_text
 from .config import load as load_config
 from .data import load_frames
+from .kfx_strategy import evaluate_kfx
 from .modes import MODES
 from .news import fetch_news, upcoming_high
 from .notify import send
 from .tracker import load_state, record_signal, save_state, update_open_signals
-from .workflow import evaluate
+
 
 BAR_MIN = {
     "1m": 1, "5m": 5, "15m": 15, "30m": 30,
     "1h": 60, "4h": 240, "1d": 1440,
 }
-GRADE_RANK = {"A": 3, "B": 2, "C": 1, "D": 0}
 
 
 def closed_only(df: pd.DataFrame, iv: str, now: pd.Timestamp) -> pd.DataFrame:
-    """Drop the still-forming candle."""
+    """Drop a still-forming candle."""
+    if df.empty:
+        return df
     if df.index[-1] + pd.Timedelta(minutes=BAR_MIN[iv]) > now:
         return df.iloc[:-1]
     return df
 
 
-def _record_workflow_signal(state: dict, result: dict, cfg: dict) -> bool:
-    """Save a final workflow signal using its actual execution timeframe."""
-    sg = result.get("signal")
-    if not sg:
-        return False
-
-    timeframe = cfg["workflow"]["execute"]
-    minutes = BAR_MIN.get(timeframe, 5)
-    signal_time = pd.Timestamp(sg["timestamp"]) + pd.Timedelta(minutes=minutes)
-    tp1, tp2 = sg["take_profit"]
+def _record_kfx_signal(state: dict, signal: dict) -> bool:
+    """Record a KFX signal on its actual 5-minute execution timeframe."""
+    tp1, tp2 = signal["take_profit"]
+    candle_close = (
+        pd.Timestamp(signal["timestamp"])
+        + pd.Timedelta(minutes=signal.get("exec_min", 5))
+    )
 
     return record_signal(
         state,
-        symbol=sg["instrument"],
-        side=sg["direction"],
-        strategy=sg["strategy"],
-        timeframe=timeframe,
-        entry=sg["entry"],
-        sl=sg["stop_loss"],
+        symbol=signal["instrument"],
+        side=signal["direction"],
+        strategy=signal["strategy"],
+        timeframe="5m",
+        entry=signal["entry"],
+        sl=signal["stop_loss"],
         tp1=tp1,
         tp2=tp2,
-        timestamp=signal_time.isoformat(),
-        entry_type=sg.get("entry_type", "market"),
+        timestamp=candle_close.isoformat(),
+        entry_type=signal.get("entry_type", "market"),
     )
 
 
-def _record_analysis_signal(state: dict, result: dict) -> bool:
-    """Save a signal produced by the scalp, swing, or daily analysis mode."""
-    sg = result.get("signal")
-    if not sg:
-        return False
-
-    timeframe = result["interval"]
-    minutes = BAR_MIN.get(timeframe, 15)
-    signal_time = pd.Timestamp(result["time"]) + pd.Timedelta(minutes=minutes)
-
-    return record_signal(
-        state,
-        symbol=result["symbol"],
-        side=sg["side"],
-        strategy=sg["strategy"],
-        timeframe=timeframe,
-        entry=sg["entry"],
-        sl=sg["sl"],
-        tp1=sg["tp1"],
-        tp2=sg["tp2"],
-        timestamp=signal_time.isoformat(),
-        entry_type=sg.get("entry_type", "market"),
-    )
+def format_workflow(result: dict) -> str:
+    """Use the existing Telegram card formatter for a KFX signal."""
+    from .alerts import from_workflow
+    return from_workflow(result)
 
 
 def scan(
@@ -89,6 +68,11 @@ def scan(
     min_grade="B",
     state_path=".state/seen.json",
 ) -> list[dict]:
+    """Scan only KFX SMC for new alerts.
+
+    modes and min_grade remain in the signature for CLI compatibility.
+    They no longer activate the retired legacy signal strategies.
+    """
     symbols = symbols or DEFAULT_SYMBOLS
     modes = modes or list(MODES)
 
@@ -104,28 +88,32 @@ def scan(
     fresh = []
 
     cfg = load_config()
-    wf = cfg["workflow"]
-
-    # Load the tracker and market candles.
     tracker_state = load_state()
 
-    need = {
-        MODES[m]["interval"]
-        for m in modes
-    } | {
-        MODES[m]["htf"]
-        for m in modes
-        if MODES[m]["htf"]
-    }
+    # KFX always needs these three timeframes.
+    need = {"4h", "15m", "5m"}
 
-    if "scalp" in modes:
-        need |= {wf["plan"], wf["setup"], wf["execute"]}
-        if wf["use_precision"]:
-            need.add(wf["precision"])
+    # Preserve outcome tracking for older signals already in the tracker.
+    for trade in tracker_state.get("signals", []):
+        if trade.get("status") in ("OPEN", "PENDING"):
+            tf = trade.get("timeframe")
+            if tf in BAR_MIN:
+                need.add(tf)
 
-    frames = load_frames(symbols, sorted(need))
+    frames_raw = load_frames(symbols, sorted(need))
 
-    # Update previously recorded signals before adding new ones.
+    # Work only with completed candles. The tracker must not score live candles.
+    frames = {}
+    for sym in symbols:
+        frames[sym] = {}
+        for tf, df in frames_raw.get(sym, {}).items():
+            if df is None or df.empty:
+                continue
+            closed = closed_only(df, tf, now)
+            if not closed.empty:
+                frames[sym][tf] = closed
+
+    # Update old and new open trades before evaluating fresh setups.
     if update_open_signals(tracker_state, frames):
         print("[tracker] Updated outcomes for existing signals.")
 
@@ -133,86 +121,53 @@ def scan(
     events = news["events"] if news.get("ok") else []
 
     for sym in symbols:
-        for mode in modes:
-            m = MODES[mode]
+        symbol_frames = frames.get(sym, {})
 
-            if mode == "scalp":
-                try:
-                    fr = {
-                        tf: closed_only(d, tf, now)
-                        for tf, d in frames.get(sym, {}).items()
-                        if d is not None and not d.empty
-                    }
-                    result = evaluate(sym, fr, cfg, events, now)
-                except Exception as e:
-                    print(f"[scan] {sym} workflow: {e}")
-                    continue
+        try:
+            result = evaluate_kfx(sym, symbol_frames)
+        except Exception as exc:
+            print(f"[scan] {sym} KFX SMC error: {type(exc).__name__}: {exc}")
+            continue
 
-                sg = result.get("signal")
-                if not sg:
-                    continue
+        signal = result.get("signal")
+        if not signal:
+            continue
 
-                key = (
-                    f"{sym}|workflow|{sg['strategy_key']}|"
-                    f"{sg['direction']}|{sg['entry_zone']}"
-                )
-                if key in seen:
-                    continue
+        structure = result.get("structure") or {}
+        poi = signal.get("poi") or {}
 
-                seen.add(key)
-                fresh.append(result)
+        # One alert per symbol + direction + structure break + POI.
+        # This prevents repeated alerts every five minutes for the same setup.
+        key = (
+            f"{sym}|kfx_smc|{signal['direction']}|"
+            f"{structure.get('time', '')}|{poi.get('time', '')}"
+        )
 
-                if _record_workflow_signal(tracker_state, result, cfg):
-                    print(f"[tracker] Recorded {sym} {sg['direction']} workflow signal.")
+        if key in seen:
+            continue
 
-                message = format_workflow(result)
-                (send if notify else print)(message)
-                continue
+        seen.add(key)
 
-            try:
-                df = frames.get(sym, {}).get(m["interval"])
-                if df is None or df.empty:
-                    continue
+        # Do not send a duplicate if this exact signal is already in tracker history.
+        recorded = _record_kfx_signal(tracker_state, signal)
+        if not recorded:
+            print(f"[tracker] {sym} duplicate KFX signal skipped.")
+            continue
 
-                df = closed_only(df, m["interval"], now)
+        fresh.append(result)
+        print(
+            f"[tracker] Recorded {sym} {signal['direction']} "
+            f"KFX SMC signal ({signal['entry_type']})."
+        )
 
-                htf = None
-                if m["htf"]:
-                    htf = frames.get(sym, {}).get(m["htf"])
-                    if htf is not None and not htf.empty:
-                        htf = closed_only(htf, m["htf"], now)
+        message = format_workflow({"signal": signal})
+        warning = upcoming_high(events, sym, now)
+        if warning:
+            message += "\n" + warning
 
-                result = analyze(sym, mode, df, htf, m["htf_name"])
+        (send if notify else print)(message)
 
-            except Exception as e:
-                print(f"[scan] {sym} {mode}: {e}")
-                continue
-
-            sg = result.get("signal")
-            if not sg or GRADE_RANK[sg["grade"]] < GRADE_RANK[min_grade]:
-                continue
-
-            key = (
-                f"{sym}|{mode}|{sg['strategy']}|"
-                f"{sg['side']}|{sg['time']}"
-            )
-            if key in seen:
-                continue
-
-            seen.add(key)
-            fresh.append(result)
-
-            if _record_analysis_signal(tracker_state, result):
-                print(f"[tracker] Recorded {sym} {sg['side']} {mode} signal.")
-
-            message = format_text(result)
-            warning = upcoming_high(events, sym, now)
-            if warning:
-                message += "\n" + warning
-
-            (send if notify else print)(message)
-
-    # Save both deduplication state and tracker state.
+    # Persist deduplication and trade tracking as before.
     os.makedirs(os.path.dirname(state_path) or ".", exist_ok=True)
     with open(state_path, "w", encoding="utf-8") as f:
         json.dump(sorted(seen)[-500:], f)
@@ -222,18 +177,12 @@ def scan(
     if not fresh:
         print(
             f"[scan] {now:%Y-%m-%d %H:%M} UTC - "
-            f"checked {len(symbols)} pairs, no new graded setups"
+            f"checked {len(symbols)} pairs, no new KFX SMC setups"
         )
 
     print(
         f"[tracker] Total recorded signals: "
-        f"{len(tracker_state['signals'])}"
+        f"{len(tracker_state.get('signals', []))}"
     )
 
     return fresh
-
-
-def format_workflow(r: dict) -> str:
-    """Telegram card for a final BUY / SELL from the multi-timeframe workflow."""
-    from .alerts import from_workflow
-    return from_workflow(r)
