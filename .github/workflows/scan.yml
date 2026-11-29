@@ -1,10 +1,16 @@
-
 name: scan
 
 on:
   schedule:
     - cron: "*/5 * * * 1-5"
+
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Safe test: no alerts and no saved state changes"
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -33,15 +39,24 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Scan markets and update signal outcomes
-        run: python -m fxbot scan
+      - name: Scan markets
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          EVENT_NAME: ${{ github.event_name }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$DRY_RUN" = "true" ]; then
+            echo "Running safe dry-run..."
+            python -m fxbot scan --dry-run
+          else
+            echo "Running normal KFX SMC scan..."
+            python -m fxbot scan
+          fi
 
       - name: Save tracker database to GitHub
-        if: success()
+        if: ${{ success() && (github.event_name != 'workflow_dispatch' || inputs.dry_run == false) }}
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH_NAME: ${{ github.ref_name }}
@@ -60,4 +75,3 @@ jobs:
 
           git pull --rebase origin "$BRANCH_NAME"
           git push origin "HEAD:$BRANCH_NAME"
-

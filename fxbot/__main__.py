@@ -93,6 +93,11 @@ def main():
     sc.add_argument("--mode", default="both", choices=MODE_CHOICES)
     sc.add_argument("--no-notify", action="store_true")
     sc.add_argument("--min-grade", default="B", choices=["A", "B", "C"], help="lowest grade worth an alert")
+    sc.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="scan without sending alerts or saving tracker state",
+    )
 
     an = sub.add_parser("analyze", help="full analysis + signal for one pair")
     an.add_argument("--symbol", default="EURUSD")
@@ -144,7 +149,13 @@ def main():
         cmd_backtest(a)
     elif a.cmd == "scan":
         from .scanner import scan
-        scan(a.symbols, modes=list(MODES) if a.mode == "both" else [a.mode], notify=not a.no_notify, min_grade=a.min_grade)
+        scan(
+            a.symbols,
+            modes=list(MODES) if a.mode == "both" else [a.mode],
+            notify=not a.no_notify,
+            min_grade=a.min_grade,
+            dry_run=a.dry_run,
+        )
     elif a.cmd == "analyze":
         from .analysis import analyze, format_text
         m = MODES[a.mode]
