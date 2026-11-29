@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+from collections import Counter
 
 import pandas as pd
 
@@ -31,7 +32,6 @@ BAR_MIN = {
     "1d": 1440,
 }
 
-# Required by the existing trading CLI.
 GRADE_RANK = {
     "A": 3,
     "B": 2,
@@ -43,11 +43,7 @@ MAX_SIGNAL_AGE_MINUTES = 10
 FUTURE_CLOCK_TOLERANCE_MINUTES = 1
 
 
-def closed_only(
-    df: pd.DataFrame,
-    timeframe: str,
-    now: pd.Timestamp,
-) -> pd.DataFrame:
+def closed_only(df, timeframe, now):
     """Remove a candle that has not fully closed."""
     if df is None or df.empty:
         return df
@@ -65,10 +61,7 @@ def closed_only(
     return df
 
 
-def signal_freshness(
-    signal: dict,
-    now: pd.Timestamp,
-) -> tuple[bool, str]:
+def signal_freshness(signal, now):
     """Check signal age using the close time of its execution candle."""
     try:
         timestamp = pd.Timestamp(signal["timestamp"])
@@ -104,16 +97,8 @@ def signal_freshness(
     return True, f"{age_minutes:.1f} minutes old"
 
 
-def _record_kfx_signal(
-    state: dict,
-    signal: dict,
-) -> bool:
-    """Record a KFX signal against its actual execution timeframe.
-
-    Candle timestamps represent candle opening times. Keeping the original
-    timestamp ensures the tracker checks the next candle after the signal
-    candle, rather than accidentally skipping that first subsequent candle.
-    """
+def _record_kfx_signal(state, signal):
+    """Record a KFX signal against its actual execution timeframe."""
     tp1, tp2 = signal["take_profit"]
 
     return record_signal(
@@ -131,11 +116,28 @@ def _record_kfx_signal(
     )
 
 
-def format_workflow(result: dict) -> str:
+def format_workflow(result):
     """Format a KFX signal using the existing Telegram alert formatter."""
     from .alerts import from_workflow
 
     return from_workflow(result)
+
+
+def _diagnose_symbol(symbol, symbol_frames):
+    """Print the available data and the strategy's exact rejection reason."""
+    required = ("4h", "15m", "5m")
+
+    counts = {
+        tf: len(symbol_frames.get(tf, []))
+        for tf in required
+    }
+
+    print(
+        f"[diagnostic] {symbol}: "
+        f"4H={counts['4h']} candles, "
+        f"15M={counts['15m']} candles, "
+        f"5M={counts['5m']} candles"
+    )
 
 
 def scan(
@@ -148,8 +150,7 @@ def scan(
 ) -> list[dict]:
     """Scan KFX SMC setups and track their outcomes.
 
-    modes and min_grade remain available for CLI compatibility.
-    Legacy strategies do not generate new trading alerts here.
+    Legacy strategies do not generate new alerts here.
 
     dry_run=True:
       - Does not send Telegram or Discord messages.
@@ -161,7 +162,6 @@ def scan(
 
     seen = set()
 
-    # Load previously seen signal identifiers.
     if os.path.exists(state_path):
         try:
             with open(state_path, encoding="utf-8") as f:
@@ -181,17 +181,13 @@ def scan(
                 "starting with empty state."
             )
 
-    # Load the existing tracker database.
     tracker_state = load_state()
 
-    # KFX strategy requires these three timeframes.
     need = {"4h", "15m", "5m"}
 
-    # Include timeframes needed to monitor older recorded trades.
     for trade in tracker_state.get("signals", []):
         if trade.get("status") in ("OPEN", "PENDING"):
             timeframe = trade.get("timeframe")
-
             if timeframe in BAR_MIN:
                 need.add(timeframe)
 
@@ -199,17 +195,11 @@ def scan(
         f"[scan] Loading {len(symbols)} symbols "
         f"on timeframes: {', '.join(sorted(need))}"
     )
+    print(f"[scan] Mode: {'DRY RUN' if dry_run else 'LIVE'}")
 
-    # Download market data.
-    frames_raw = load_frames(
-        symbols,
-        sorted(need),
-    )
+    frames_raw = load_frames(symbols, sorted(need))
 
-    # Use current time after data loading.
     now = pd.Timestamp.now(tz="UTC")
-
-    # Keep completed candles only.
     frames = {}
 
     for symbol in symbols:
@@ -217,27 +207,25 @@ def scan(
 
         for timeframe, df in frames_raw.get(symbol, {}).items():
             if df is None or df.empty:
+                print(
+                    f"[diagnostic] {symbol}: no raw {timeframe} candles"
+                )
                 continue
 
             try:
-                closed = closed_only(
-                    df,
-                    timeframe,
-                    now,
-                )
+                closed = closed_only(df, timeframe, now)
             except ValueError as exc:
                 print(f"[scan] {symbol}: {exc}")
                 continue
 
             if not closed.empty:
                 frames[symbol][timeframe] = closed
+            else:
+                print(
+                    f"[diagnostic] {symbol}: no closed {timeframe} candles"
+                )
 
-    # Update previously recorded outcomes in memory.
-    # In dry-run mode these changes are deliberately not saved.
-    tracker_changed = update_open_signals(
-        tracker_state,
-        frames,
-    )
+    tracker_changed = update_open_signals(tracker_state, frames)
 
     if tracker_changed:
         if dry_run:
@@ -249,115 +237,123 @@ def scan(
                 "[tracker] Updated outcomes for existing signals."
             )
 
-    # Fetch the economic calendar once per scan.
     news = fetch_news()
-
-    events = (
-        news.get("events", [])
-        if news.get("ok")
-        else []
-    )
+    events = news.get("events", []) if news.get("ok") else []
 
     fresh = []
+    rejection_counts = Counter()
+    valid_count = 0
+    error_count = 0
+    duplicate_count = 0
+    stale_count = 0
 
-    # Evaluate each symbol with the KFX strategy.
+    print("\n========== KFX SMC DIAGNOSTICS ==========")
+
     for symbol in symbols:
         symbol_frames = frames.get(symbol, {})
 
+        _diagnose_symbol(symbol, symbol_frames)
+
         try:
-            result = evaluate_kfx(
-                symbol,
-                symbol_frames,
-            )
+            result = evaluate_kfx(symbol, symbol_frames)
 
         except Exception as exc:
+            error_count += 1
+            rejection_counts["Strategy evaluation error"] += 1
             print(
-                f"[scan] {symbol} KFX SMC error: "
+                f"[diagnostic] {symbol}: ERROR — "
                 f"{type(exc).__name__}: {exc}"
             )
             continue
 
         signal = result.get("signal")
+        reason = result.get("reason") or "No reason returned"
+        context = result.get("context_4h") or "UNKNOWN"
+        structure = result.get("structure")
 
         if not signal:
+            rejection_counts[reason] += 1
+
+            structure_text = (
+                f"{structure.get('kind')} "
+                f"at {structure.get('time')}"
+                if structure
+                else "None"
+            )
+
+            print(
+                f"[diagnostic] {symbol}: WAIT | "
+                f"4H context={context} | "
+                f"15M structure={structure_text} | "
+                f"Reason: {reason}"
+            )
             continue
 
-        structure = result.get("structure") or {}
+        valid_count += 1
+
+        structure = structure or {}
         poi = signal.get("poi") or {}
 
-        # Identify a unique setup from its structure break and POI.
         key = (
             f"{symbol}|kfx_smc|{signal['direction']}|"
             f"{structure.get('time', '')}|{poi.get('time', '')}"
         )
 
         if key in seen:
+            duplicate_count += 1
+            print(
+                f"[diagnostic] {symbol}: valid setup, "
+                "but already seen — duplicate skipped."
+            )
             continue
 
-        # Reject stale or future-dated signals.
         is_fresh, freshness_reason = signal_freshness(
             signal,
             pd.Timestamp.now(tz="UTC"),
         )
 
         if not is_fresh:
+            stale_count += 1
             print(
-                f"[scan] {symbol}: signal rejected — "
+                f"[diagnostic] {symbol}: signal rejected — "
                 f"{freshness_reason}."
             )
 
-            # In normal mode, remember expired setups to avoid
-            # reconsidering the same expired setup every five minutes.
             if not dry_run:
                 seen.add(key)
 
             continue
 
-        # Format before recording, so a formatting failure cannot
-        # leave a saved trade with no corresponding alert.
         try:
-            message = format_workflow(
-                {"signal": signal}
-            )
+            message = format_workflow({"signal": signal})
 
         except Exception as exc:
+            error_count += 1
             print(
                 f"[scan] {symbol}: alert formatting failed: "
                 f"{type(exc).__name__}: {exc}"
             )
             continue
 
-        # Add a high-impact economic news warning if appropriate.
-        warning = upcoming_high(
-            events,
-            symbol,
-            now,
-        )
-
+        warning = upcoming_high(events, symbol, now)
         if warning:
             message += "\n" + warning
 
-        # Dry-run never records a new signal.
         if dry_run:
             print(
                 f"[DRY RUN] Valid {symbol} "
                 f"{signal['direction']} KFX SMC signal "
                 f"({signal.get('entry_type', 'market')})."
             )
-
             fresh.append(result)
-
             print("[DRY RUN] " + message)
             continue
 
-        # Record the signal before sending the alert.
         try:
-            recorded = _record_kfx_signal(
-                tracker_state,
-                signal,
-            )
+            recorded = _record_kfx_signal(tracker_state, signal)
 
         except (KeyError, TypeError, ValueError) as exc:
+            error_count += 1
             print(
                 f"[tracker] {symbol}: could not record signal: "
                 f"{type(exc).__name__}: {exc}"
@@ -365,10 +361,10 @@ def scan(
             continue
 
         if not recorded:
+            duplicate_count += 1
             print(
                 f"[tracker] {symbol}: duplicate KFX signal skipped."
             )
-
             seen.add(key)
             continue
 
@@ -381,19 +377,37 @@ def scan(
             f"({signal.get('entry_type', 'market')})."
         )
 
-        # Send the alert or print it when notifications are disabled.
         if notify:
-            send(message)
+            try:
+                send(message)
+                print(f"[telegram] Alert send function called for {symbol}.")
+            except Exception as exc:
+                error_count += 1
+                print(
+                    f"[telegram] Send error for {symbol}: "
+                    f"{type(exc).__name__}: {exc}"
+                )
         else:
             print(message)
 
-    # Never write tracker or seen-state files during a dry run.
+    print("\n========== KFX SCAN SUMMARY ==========")
+    print(f"Symbols scanned: {len(symbols)}")
+    print(f"Valid strategy signals: {valid_count}")
+    print(f"New signals: {len(fresh)}")
+    print(f"Duplicate signals: {duplicate_count}")
+    print(f"Stale signals: {stale_count}")
+    print(f"Errors: {error_count}")
+
+    if rejection_counts:
+        print("\nRejection reasons:")
+        for reason, count in rejection_counts.most_common():
+            print(f"  {count} symbols — {reason}")
+
     if dry_run:
         print(
-            "[DRY RUN] Finished. No Telegram or Discord alerts were sent. "
+            "\n[DRY RUN] Finished. No Telegram or Discord alerts were sent. "
             "No tracker or seen-state files were changed."
         )
-
     else:
         os.makedirs(
             os.path.dirname(state_path) or ".",
@@ -401,17 +415,13 @@ def scan(
         )
 
         with open(state_path, "w", encoding="utf-8") as f:
-            json.dump(
-                sorted(seen)[-500:],
-                f,
-                indent=2,
-            )
+            json.dump(sorted(seen)[-500:], f, indent=2)
 
         save_state(tracker_state)
 
     if not fresh:
         print(
-            f"[scan] {now:%Y-%m-%d %H:%M} UTC — "
+            f"\n[scan] {now:%Y-%m-%d %H:%M} UTC — "
             f"checked {len(symbols)} symbols, "
             "no new valid KFX SMC signals."
         )
