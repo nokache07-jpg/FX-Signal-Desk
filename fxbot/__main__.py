@@ -1,4 +1,3 @@
-  
 from __future__ import annotations
 
 import argparse
@@ -11,768 +10,277 @@ from .data import fetch, load_csv, resample, synthetic
 from .modes import MODES
 from .strategies import STRATEGIES
 
-MODE_CHOICES = ["both", *MODES]
+MODE_CHOICES = ["both", *MODES]  # "both" = every view
 
 
 def _combos(strategy: str, mode: str):
-    """Return strategy/mode combinations that are supported."""
+    """(strategy, mode) pairs, skipping views a strategy does not support."""
     names = list(STRATEGIES) if strategy == "all" else [strategy]
     modes = list(MODES) if mode == "both" else [mode]
-
-    return [
-        (name, selected_mode)
-        for name in names
-        for selected_mode in modes
-        if selected_mode in STRATEGIES[name].PRESETS
-    ]
+    return [(n, m) for n in names for m in modes if m in STRATEGIES[n].PRESETS]
 
 
-def _synthetic_for(interval: str):
-    return synthetic(
-        interval,
-        days=900 if interval == "1d" else 300,
-    )
+def _synthetic_for(iv: str):
+    return synthetic(iv, days=900 if iv == "1d" else 300)
 
 
-def cmd_backtest(args):
+def cmd_backtest(a):
     os.makedirs("reports", exist_ok=True)
     summary = []
-
-    for symbol in args.symbol:
-        for name, mode in _combos(args.strategy, args.mode):
-            strategy = STRATEGIES[name](mode)
-            interval = strategy.preset["interval"]
-
-            if args.synthetic:
-                df = _synthetic_for(interval)
-            elif args.csv:
-                df = load_csv(args.csv, interval)
+    for sym in a.symbol:
+        for name, mode in _combos(a.strategy, a.mode):
+            strat = STRATEGIES[name](mode)
+            iv = strat.preset["interval"]
+            if a.synthetic:
+                df = _synthetic_for(iv)
+            elif a.csv:
+                df = load_csv(a.csv, iv)
             else:
-                df = fetch(symbol, interval)
-
+                df = fetch(sym, iv)
             cfg = load_config()
-
-            spread = (
-                args.spread
-                if args.spread is not None
-                else spread_pips(cfg, symbol)
-            )
-
-            kwargs = {
-                "risk_pct": args.risk,
-                "spread_pips": spread,
-                "slippage_pips": cfg["backtest"]["slippage_pips"],
-                "commission_pips": cfg["backtest"]["commission_pips"],
-            }
-
-            signals = strategy.generate(df, symbol)
-
-            if args.split:
-                development, evaluation, cutoff = split_backtest(
-                    df,
-                    signals,
-                    symbol,
-                    args.split,
-                    **kwargs,
-                )
-
-                print(
-                    format_report(
-                        development,
-                        f"{symbol} {name}/{mode} DEVELOPMENT "
-                        f"(before {cutoff:%Y-%m-%d})",
-                    ),
-                    "\n",
-                )
-
-                print(
-                    format_report(
-                        evaluation,
-                        f"{symbol} {name}/{mode} EVALUATION "
-                        f"(from {cutoff:%Y-%m-%d}, never tuned on)",
-                    ),
-                    "\n",
-                )
-
-                summary.append(
-                    (f"{symbol} {name}/{mode} evaluation", evaluation.stats)
-                )
+            spread = a.spread if a.spread is not None else spread_pips(cfg, sym)
+            kw = dict(risk_pct=a.risk, spread_pips=spread, slippage_pips=cfg["backtest"]["slippage_pips"],
+                      commission_pips=cfg["backtest"]["commission_pips"])
+            sigs = strat.generate(df, sym)
+            if a.split:
+                dev, ev, cut = split_backtest(df, sigs, sym, a.split, **kw)
+                print(format_report(dev, f"{sym} {name}/{mode} DEVELOPMENT (before {cut:%Y-%m-%d})"), "\n")
+                print(format_report(ev, f"{sym} {name}/{mode} EVALUATION (from {cut:%Y-%m-%d}, never tuned on)"), "\n")
+                summary.append((f"{sym} {name}/{mode} evaluation", ev.stats))
                 continue
-
-            result = run_backtest(
-                df,
-                signals,
-                symbol,
-                **kwargs,
-            )
-
-            title = (
-                f"{symbol} {name}/{mode} "
-                f"({interval}, {len(df)} bars)"
-            )
-
-            print(format_report(result, title), "\n")
-            summary.append((title, result.stats))
-
-            if not args.no_chart and result.stats.get("trades", 0):
+            res = run_backtest(df, sigs, sym, **kw)
+            title = f"{sym} {name}/{mode} ({iv}, {len(df)} bars)"
+            print(format_report(res, title), "\n")
+            summary.append((title, res.stats))
+            if not a.no_chart and res.stats.get("trades", 0):
                 try:
                     from .charts import make_chart
-
-                    path = f"reports/{symbol}_{name}_{mode}.html"
-
-                    make_chart(
-                        df,
-                        result.trades,
-                        title,
-                        path,
-                    )
-
+                    path = f"reports/{sym}_{name}_{mode}.html"
+                    make_chart(df, res.trades, title, path)
                     print(f"  chart -> {path}\n")
-
                 except ImportError:
                     print("  (pip install plotly for charts)")
-
     print("SUMMARY")
-
-    for title, stats in summary:
-        print(
-            f"  {title:<52} "
-            f"trades={stats.get('trades')}  "
-            f"WR={stats.get('win_rate')}%  "
-            f"avgR={stats.get('avg_R')}  "
-            f"PF={stats.get('profit_factor')}  "
-            f"DD={stats.get('max_drawdown_pct')}%"
-        )
+    for t, s in summary:
+        print(f"  {t:<52} trades={s.get('trades')}  WR={s.get('win_rate')}%  avgR={s.get('avg_R')}  PF={s.get('profit_factor')}  DD={s.get('max_drawdown_pct')}%")
 
 
-def pd_time(timestamp: int) -> str:
+def pd_time(ts: int) -> str:
     import pandas as pd
-
-    return (
-        pd.Timestamp(timestamp, unit="s", tz="UTC")
-        .tz_convert("Asia/Kolkata")
-        .strftime("%a %d %b %H:%M")
-    )
+    return pd.Timestamp(ts, unit="s", tz="UTC").tz_convert("Asia/Kolkata").strftime("%a %d %b %H:%M")
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="fxbot")
-    sub = parser.add_subparsers(
-        dest="cmd",
-        required=True,
-    )
+    ap = argparse.ArgumentParser(prog="fxbot")
+    sub = ap.add_subparsers(dest="cmd", required=True)
 
-    def bt_args(command_parser):
-        command_parser.add_argument(
-            "--symbol",
-            nargs="+",
-            default=["EURUSD"],
-        )
-        command_parser.add_argument(
-            "--strategy",
-            default="all",
-            choices=["all", *STRATEGIES],
-        )
-        command_parser.add_argument(
-            "--mode",
-            default="both",
-            choices=MODE_CHOICES,
-        )
-        command_parser.add_argument("--csv")
-        command_parser.add_argument(
-            "--synthetic",
-            action="store_true",
-        )
-        command_parser.add_argument(
-            "--risk",
-            type=float,
-            default=1.0,
-            help="% equity risked per trade",
-        )
-        command_parser.add_argument(
-            "--spread",
-            type=float,
-            default=None,
-            help="Spread in pips (default: typical for the pair, see config)",
-        )
-        command_parser.add_argument(
-            "--split",
-            type=float,
-            default=0.0,
-            help=(
-                "Example: 0.7 reports the first 70%% as development "
-                "and the final 30%% as evaluation."
-            ),
-        )
-        command_parser.add_argument(
-            "--no-chart",
-            action="store_true",
-        )
+    def bt_args(p):
+        p.add_argument("--symbol", nargs="+", default=["EURUSD"])
+        p.add_argument("--strategy", default="all", choices=["all", *STRATEGIES])
+        p.add_argument("--mode", default="both", choices=MODE_CHOICES)
+        p.add_argument("--csv")
+        p.add_argument("--synthetic", action="store_true")
+        p.add_argument("--risk", type=float, default=1.0, help="%% equity risked per trade")
+        p.add_argument("--spread", type=float, default=None, help="spread in pips (default: typical for the pair, see config)")
+        p.add_argument("--split", type=float, default=0.0, help="e.g. 0.7: report the first 70%% (development) and last 30%% (evaluation) separately")
+        p.add_argument("--no-chart", action="store_true")
 
     bt_args(sub.add_parser("backtest"))
+    bt_args(sub.add_parser("demo", help="offline run on synthetic data"))
 
-    bt_args(
-        sub.add_parser(
-            "demo",
-            help="Offline run on synthetic data",
-        )
-    )
-
-    # Scanner command.
-    scanner_parser = sub.add_parser(
-        "scan",
-        help="Look for live KFX SMC setups and alert",
-    )
-
-    scanner_parser.add_argument(
-        "--symbols",
-        nargs="+",
-        default=DEFAULT_SYMBOLS,
-    )
-    scanner_parser.add_argument(
-        "--mode",
-        default="both",
-        choices=MODE_CHOICES,
-    )
-    scanner_parser.add_argument(
-        "--no-notify",
-        action="store_true",
-        help="Print alerts instead of sending notifications",
-    )
-    scanner_parser.add_argument(
-        "--min-grade",
-        default="B",
-        choices=["A", "B", "C"],
-        help="Lowest grade worth an alert (retained for compatibility)",
-    )
-    scanner_parser.add_argument(
+    sc = sub.add_parser("scan", help="look for live setups and alert")
+    sc.add_argument("--symbols", nargs="+", default=DEFAULT_SYMBOLS)
+    sc.add_argument("--mode", default="both", choices=MODE_CHOICES)
+    sc.add_argument("--no-notify", action="store_true")
+    sc.add_argument("--min-grade", default="B", choices=["A", "B", "C"], help="lowest grade worth an alert")
+    sc.add_argument(
         "--dry-run",
         action="store_true",
-        help=(
-            "Scan without sending Telegram/Discord alerts "
-            "or changing saved tracker state"
-        ),
+        help="scan without sending alerts or saving tracker state",
     )
 
-    # Analysis command.
-    analysis_parser = sub.add_parser(
-        "analyze",
-        help="Full analysis and signal for one pair",
-    )
-    analysis_parser.add_argument(
-        "--symbol",
-        default="EURUSD",
-    )
-    analysis_parser.add_argument(
-        "--mode",
-        default="scalp",
-        choices=list(MODES),
-    )
-    analysis_parser.add_argument(
-        "--synthetic",
-        action="store_true",
-    )
+    an = sub.add_parser("analyze", help="full analysis + signal for one pair")
+    an.add_argument("--symbol", default="EURUSD")
+    an.add_argument("--mode", default="scalp", choices=list(MODES))
+    an.add_argument("--synthetic", action="store_true")
 
-    # Validation command.
-    validation_parser = sub.add_parser(
-        "validate",
-        help="Replay the existing live signal logic over history",
-    )
-    validation_parser.add_argument(
-        "--symbol",
-        default="EURUSD",
-    )
-    validation_parser.add_argument(
-        "--mode",
-        default="swing",
-        choices=list(MODES),
-    )
-    validation_parser.add_argument(
-        "--csv",
-        help="15m or finer OHLC CSV in UTC",
-    )
-    validation_parser.add_argument(
-        "--synthetic",
-        action="store_true",
-    )
-    validation_parser.add_argument(
-        "--step",
-        type=int,
-        default=3,
-        help="Bars between checks (keep <=3 for scalp)",
-    )
-    validation_parser.add_argument(
-        "--spread",
-        type=float,
-        default=None,
-        help="Spread in pips (default: typical for the pair)",
-    )
-    validation_parser.add_argument(
-        "--min-ratio",
-        type=float,
-        default=0.6,
-        help="Share of confirmations required",
-    )
+    va = sub.add_parser("validate", help="replay the live signal logic over history; win rate by grade")
+    va.add_argument("--symbol", default="EURUSD")
+    va.add_argument("--mode", default="swing", choices=list(MODES))
+    va.add_argument("--csv", help="15m (or finer) OHLC CSV in UTC, e.g. from Dukascopy")
+    va.add_argument("--synthetic", action="store_true")
+    va.add_argument("--step", type=int, default=3, help="bars between checks (keep <=3 for scalp)")
+    va.add_argument("--spread", type=float, default=None, help="spread in pips (default: typical for the pair, see config)")
+    va.add_argument("--min-ratio", type=float, default=0.6, help="share of confirmations required (0.6 = 60%%)")
 
-    # Dashboard command.
-    dashboard_parser = sub.add_parser(
-        "dashboard",
-        help="Build the web dashboard",
-    )
-    dashboard_parser.add_argument(
-        "--symbols",
-        nargs="+",
-        default=DEFAULT_SYMBOLS,
-    )
-    dashboard_parser.add_argument(
-        "--out",
-        default="docs",
-        help="Output folder (index.html and data files)",
-    )
-    dashboard_parser.add_argument(
-        "--demo",
-        action="store_true",
-        help="Use made-up prices, labelled as demo",
-    )
+    db = sub.add_parser("dashboard", help="build the web dashboard into the docs folder")
+    db.add_argument("--symbols", nargs="+", default=DEFAULT_SYMBOLS)
+    db.add_argument("--out", default="docs", help="output folder (index.html + data/*.json)")
+    db.add_argument("--demo", action="store_true", help="made-up prices, labelled as demo, no internet needed")
 
-    # News command.
-    news_parser = sub.add_parser(
-        "news",
-        help="News trading playbook (information only)",
-    )
-    news_parser.add_argument(
-        "--demo",
-        action="store_true",
-        help="Use made-up sample events",
-    )
-    news_parser.add_argument(
-        "--symbols",
-        nargs="*",
-        default=None,
-    )
-    news_parser.add_argument(
-        "--hours",
-        type=int,
-        default=96,
-    )
-    news_parser.add_argument(
-        "--currency",
-        help="Only events for one currency, e.g. USD",
-    )
-    news_parser.add_argument(
-        "--event",
-        help="Part of an event title, used with --actual",
-    )
-    news_parser.add_argument(
-        "--actual",
-        help="Actual released number, e.g. 210K",
-    )
+    nw = sub.add_parser("news", help="news trading playbook: what big events mean for each pair (information only, places no orders)")
+    nw.add_argument("--demo", action="store_true", help="use made-up sample events instead of the live calendar")
+    nw.add_argument("--symbols", nargs="*", default=None)
+    nw.add_argument("--hours", type=int, default=96, help="how many hours ahead to show")
+    nw.add_argument("--currency", help="only events for one currency, for example USD")
+    nw.add_argument("--event", help="part of an event title, with --actual")
+    nw.add_argument("--actual", help="the real number once released (for example 210K): shows the direction")
+    sub.add_parser("strategies", help="list every strategy with its family, style and views")
+    wf = sub.add_parser("workflow", help="run the 1h plan -> 15m setup -> 5m execution check for one pair (live data)")
+    wf.add_argument("--symbol", default="EURUSD")
+    wf.add_argument("--synthetic", action="store_true")
+    tr = sub.add_parser("trade", help="automated trading (DEMO by default): demo, status, run, panel, history and controls")
+    tr.add_argument("action", choices=["demo", "status", "run", "panel", "history", "pause", "resume", "stop", "start",
+                                       "unlock", "close", "close-all", "liquidate"])
+    tr.add_argument("--profile", default="demo", choices=["demo", "live"], help="live needs a typed confirmation every run")
+    tr.add_argument("--symbols", nargs="+", default=None)
+    tr.add_argument("--once", action="store_true", help="run a single cycle and exit")
+    tr.add_argument("--position", default=None, help="position id for 'close'")
+    tr.add_argument("--port", type=int, default=8765)
+    sub.add_parser("telegram-test", help="send a test message to your Telegram")
+    wh = sub.add_parser("webhook")
+    wh.add_argument("--port", type=int, default=int(os.getenv("PORT", 8080)))
 
-    sub.add_parser(
-        "strategies",
-        help="List every strategy and its supported views",
-    )
-
-    # Existing workflow command.
-    workflow_parser = sub.add_parser(
-        "workflow",
-        help="Run the 1h plan -> 15m setup -> 5m execution check",
-    )
-    workflow_parser.add_argument(
-        "--symbol",
-        default="EURUSD",
-    )
-    workflow_parser.add_argument(
-        "--synthetic",
-        action="store_true",
-    )
-
-    # Trading command.
-    trade_parser = sub.add_parser(
-        "trade",
-        help="Automated trading tools",
-    )
-    trade_parser.add_argument(
-        "action",
-        choices=[
-            "demo",
-            "status",
-            "run",
-            "panel",
-            "history",
-            "pause",
-            "resume",
-            "stop",
-            "start",
-            "unlock",
-            "close",
-            "close-all",
-            "liquidate",
-        ],
-    )
-    trade_parser.add_argument(
-        "--profile",
-        default="demo",
-        choices=["demo", "live"],
-        help="Live requires typed confirmation every run",
-    )
-    trade_parser.add_argument(
-        "--symbols",
-        nargs="+",
-        default=None,
-    )
-    trade_parser.add_argument(
-        "--once",
-        action="store_true",
-        help="Run a single cycle and exit",
-    )
-    trade_parser.add_argument(
-        "--position",
-        default=None,
-        help="Position ID for close",
-    )
-    trade_parser.add_argument(
-        "--port",
-        type=int,
-        default=8765,
-    )
-
-    sub.add_parser(
-        "telegram-test",
-        help="Send a test message to Telegram",
-    )
-
-    webhook_parser = sub.add_parser("webhook")
-    webhook_parser.add_argument(
-        "--port",
-        type=int,
-        default=int(os.getenv("PORT", 8080)),
-    )
-
-    args = parser.parse_args()
-
-    if args.cmd == "demo":
-        args.synthetic = True
-        cmd_backtest(args)
-
-    elif args.cmd == "backtest":
-        cmd_backtest(args)
-
-    elif args.cmd == "scan":
+    a = ap.parse_args()
+    if a.cmd == "demo":
+        a.synthetic = True
+        cmd_backtest(a)
+    elif a.cmd == "backtest":
+        cmd_backtest(a)
+    elif a.cmd == "scan":
         from .scanner import scan
-
         scan(
-            args.symbols,
-            modes=(
-                list(MODES)
-                if args.mode == "both"
-                else [args.mode]
-            ),
-            notify=not args.no_notify,
-            min_grade=args.min_grade,
-            dry_run=args.dry_run,
+            a.symbols,
+            modes=list(MODES) if a.mode == "both" else [a.mode],
+            notify=not a.no_notify,
+            min_grade=a.min_grade,
+            dry_run=a.dry_run,
         )
-
-    elif args.cmd == "analyze":
+    elif a.cmd == "analyze":
         from .analysis import analyze, format_text
-
-        mode_config = MODES[args.mode]
-
-        if args.synthetic:
+        m = MODES[a.mode]
+        if a.synthetic:
             base = synthetic("15m", days=900)
-
-            df = (
-                base
-                if args.mode == "scalp"
-                else resample(base, mode_config["interval"])
-            )
-
-            higher_timeframe = (
-                resample(base, mode_config["htf"])
-                if mode_config["htf"]
-                else None
-            )
-
+            df = base if a.mode == "scalp" else resample(base, m["interval"])
+            htf = resample(base, m["htf"]) if m["htf"] else None
         else:
-            df = fetch(
-                args.symbol,
-                mode_config["interval"],
-            )
-
-            higher_timeframe = (
-                fetch(args.symbol, mode_config["htf"])
-                if mode_config["htf"]
-                else None
-            )
-
-        result = analyze(
-            args.symbol,
-            args.mode,
-            df,
-            higher_timeframe,
-            mode_config["htf_name"],
-        )
-
-        print(format_text(result))
-
-    elif args.cmd == "validate":
+            df = fetch(a.symbol, m["interval"])
+            htf = fetch(a.symbol, m["htf"]) if m["htf"] else None
+        print(format_text(analyze(a.symbol, a.mode, df, htf, m["htf_name"])))
+    elif a.cmd == "validate":
         from .validate import replay, report
-
-        if args.synthetic:
-            df = synthetic(
-                "15m",
-                days=900 if args.mode != "scalp" else 120,
-            )
-
-        elif args.csv:
-            df = load_csv(
-                args.csv,
-                "15m",
-            )
-
+        if a.synthetic:
+            df = synthetic("15m", days=900 if a.mode != "scalp" else 120)
+        elif a.csv:
+            df = load_csv(a.csv, "15m")
         else:
-            df = fetch(
-                args.symbol,
-                "15m" if args.mode == "scalp" else "1h",
-            )
-
-        spread = (
-            args.spread
-            if args.spread is not None
-            else spread_pips(load_config(), args.symbol)
-        )
-
-        result, _ = replay(
-            df,
-            args.symbol,
-            args.mode,
-            args.step,
-            spread,
-            args.min_ratio,
-        )
-
-        print(report(result, args.symbol, args.mode))
-
-    elif args.cmd == "dashboard":
+            df = fetch(a.symbol, "15m" if a.mode == "scalp" else "1h")
+        spread = a.spread if a.spread is not None else spread_pips(load_config(), a.symbol)
+        res, _ = replay(df, a.symbol, a.mode, a.step, spread, a.min_ratio)
+        print(report(res, a.symbol, a.mode))
+    elif a.cmd == "dashboard":
         from .dashboard import build, demo_frames
         from .news import sample_news
-
-        output = (
-            os.path.dirname(args.out) or "."
-            if args.out.endswith(".html")
-            else args.out
-        )
-
-        if args.demo:
-            path = build(
-                args.symbols,
-                output,
-                frames=demo_frames(args.symbols),
-                news=sample_news(),
-                demo=True,
-                inline=True,
-            )
+        out = os.path.dirname(a.out) or "." if a.out.endswith(".html") else a.out
+        if a.demo:
+            path = build(a.symbols, out, frames=demo_frames(a.symbols), news=sample_news(), demo=True, inline=True)
         else:
-            path = build(
-                args.symbols,
-                output,
-            )
-
+            path = build(a.symbols, out)
         print(f"dashboard -> {path}")
-
-    elif args.cmd == "news":
-        from .news import (
-            fetch_news,
-            sample_news,
-            fetch_headlines,
-            sample_headlines,
-        )
+    elif a.cmd == "news":
+        from .news import fetch_news, sample_news, fetch_headlines, sample_headlines
         from . import newsplay
         from .workflow import evaluate
-
         cfg = load_config()
-
-        symbols = (
-            args.symbols
-            or cfg.get("news_trading", {}).get("symbols")
-            or ["EURUSD", "XAUUSD"]
-        )
-
-        news = (
-            sample_news()
-            if args.demo
-            else fetch_news()
-        )
-
+        syms = a.symbols or cfg.get("news_trading", {}).get("symbols") or ["EURUSD", "XAUUSD"]
+        news = sample_news() if a.demo else fetch_news()
         if not news.get("ok"):
-            print(
-                "Could not get the economic calendar: "
-                + str(news.get("error"))
-            )
+            print("Could not get the economic calendar: " + str(news.get("error")))
             return
-
-        headlines = (
-            sample_headlines()
-            if args.demo
-            else fetch_headlines()
-        )
-
-        if args.demo:
+        heads = sample_headlines() if a.demo else fetch_headlines()
+        if a.demo:
             from .dashboard import demo_frames
-
-            frames = demo_frames(symbols)
-
+            frames = demo_frames(syms)
         else:
             from .data import load_frames
-
-            frames = load_frames(
-                symbols,
-                ["5m", "15m", "1h"],
-            )
-
-        pairs = []
-        infos = {}
-
-        for symbol in symbols:
-            symbol_frames = frames.get(symbol) or {}
-            hourly = symbol_frames.get("1h")
-
-            if hourly is None or len(hourly) < 30:
-                print(f"{symbol}: no price data, skipped")
+            frames = load_frames(syms, ["5m", "15m", "1h"])
+        pairs, infos = [], {}
+        for sy in syms:
+            fr = frames.get(sy) or {}
+            h1 = fr.get("1h")
+            if h1 is None or len(h1) < 30:
+                print(f"{sy}: no price data, skipped")
                 continue
-
-            change = (
-                round(
-                    (
-                        float(hourly["close"].iloc[-1])
-                        / float(hourly["close"].iloc[-25])
-                        - 1
-                    ) * 100,
-                    3,
-                )
-                if len(hourly) > 25
-                else 0.0
-            )
-
+            chg = round((float(h1["close"].iloc[-1]) / float(h1["close"].iloc[-25]) - 1) * 100, 3) if len(h1) > 25 else 0.0
             try:
-                workflow_result = evaluate(
-                    symbol,
-                    symbol_frames,
-                    cfg,
-                    news["events"],
-                )
+                wf = evaluate(sy, fr, cfg, news["events"])
+            except Exception as e:  # keep going: a missing plan only removes the trend points
+                print(f"{sy}: trend check failed ({type(e).__name__})")
+                wf = {}
+            sig = {}
+            if wf.get("signal"):
+                sg = wf["signal"]
+                sig["15m"] = dict(side=sg["direction"], grade="A" if sg["confidence"] >= 80 else "B" if sg["confidence"] >= 65 else "C")
+            pairs.append(dict(symbol=sy, dec=5 if sy[:3] not in ("XAU", "XAG") and "JPY" not in sy else 3, price=float(h1["close"].iloc[-1]), chg=chg, sig=sig))
+            infos[sy] = dict(bias=wf.get("bias"), trend=((wf.get("plan") or {}).get("trend") or {}).get("structure"))
+        play = newsplay.build(news["events"], pairs, None, hours_ahead=a.hours, symbols=[p["symbol"] for p in pairs], infos=infos, headlines=heads)
+        for b in play["symbols"]:
+            v = b["verdict"]
+            print(f"\n=== {b['symbol']}  {b['price']:.{b['dec']}f} ({b['chg']:+.2f}% 24h)   LEAN: {v['lean']}   score {v['score']:+d}   confidence {v['confidence']}")
+            if v["note"]:
+                print("  ! " + v["note"])
+            for r in v["reasons"]:
+                print(f"  {r['pts']:+4d}  {r['text']}")
+            evs = [e for e in b["events"] if not a.currency or e["ccy"] == a.currency.upper()]
+            if a.actual and a.event:
+                evs = [e for e in evs if a.event.lower() in e["title"].lower()]
+            for e in evs:
+                print(f"\n  {e['ccy']} {e['title']} [{e['label']}]  {pd_time(e['ts'])} India time" + ("  (already released)" if e["past"] else ""))
+                print(f"    forecast {e['forecast'] or '-'}   previous {e['previous'] or '-'}")
+                r = e["scenarios"][0] if e["scenarios"] else None
+                if a.actual:
+                    o = newsplay.outcome(dict(title=e["title"], ccy=e["ccy"], forecast=e["forecast"]), a.actual)
+                    if o and r and o["ccy_dir"]:
+                        print(f"    -> {o['text']}  So: {r['up'] if o['result'] == 'above' else r['down']} {b['symbol']}")
+                    else:
+                        print("    -> Cannot judge this number (no forecast, or it is a statement).")
+                elif r:
+                    print(f"    {r['up_label']}: {r['up']}   {r['down_label']}: {r['down']}")
+            if b["headlines"]:
+                print("\n  Headlines:")
+                for h in b["headlines"][:4]:
+                    print("    - " + h["title"])
+        print("\nA lean from data, not a prediction. Information only: the desk never places news trades. " + newsplay.CAUTIONS[0])
+    elif a.cmd == "strategies":
+        from .strategies import FAMILIES
+        for k, c in STRATEGIES.items():
+            d = c.describe()
+            print(f"{k:13} {FAMILIES.get(d['family'], d['family']):16} {d['style']:9} views={','.join(d['modes']):18} {d['label']}")
+    elif a.cmd == "workflow":
+        import json
+        from .data import load_frames
+        from .workflow import evaluate
+        if a.synthetic:
+            raw = synthetic("5m", days=200, step_min=5)
+            fr = {"5m": raw, "15m": resample(raw, "15m"), "1h": resample(raw, "1h")}
+        else:
+            fr = load_frames([a.symbol], ["5m", "15m", "1h"])[a.symbol]
+        r = evaluate(a.symbol, fr)
+        print(f"{r['state']}  (bias {r['bias']})")
+        for k, v in r["stages"].items():
+            print(f"  {k:8} {v['status']:5} {v['text']}")
+        if r["signal"]:
+            print(json.dumps(r["signal"], indent=2, default=str))
+    elif a.cmd == "trade":
+        from .trading.cli import main as trade_main
+        raise SystemExit(trade_main(a))
+    elif a.cmd == "telegram-test":
+        from .notify import telegram_test
+        raise SystemExit(0 if telegram_test() else 1)
+    elif a.cmd == "webhook":
+        from .webhook import serve
+        serve(a.port)
 
-            except Exception as exc:
-                print(
-                    f"{symbol}: trend check failed "
-                    f"({type(exc).__name__})"
-                )
-                workflow_result = {}
 
-            signal_info = {}
-
-            if workflow_result.get("signal"):
-                signal = workflow_result["signal"]
-
-                signal_info["15m"] = {
-                    "side": signal["direction"],
-                    "grade": (
-                        "A"
-                        if signal["confidence"] >= 80
-                        else "B"
-                        if signal["confidence"] >= 65
-                        else "C"
-                    ),
-                }
-
-            decimals = (
-                5
-                if symbol[:3] not in ("XAU", "XAG")
-                and "JPY" not in symbol
-                else 3
-            )
-
-            pairs.append(
-                {
-                    "symbol": symbol,
-                    "dec": decimals,
-                    "price": float(hourly["close"].iloc[-1]),
-                    "chg": change,
-                    "sig": signal_info,
-                }
-            )
-
-            plan = workflow_result.get("plan") or {}
-            trend = plan.get("trend") or {}
-
-            infos[symbol] = {
-                "bias": workflow_result.get("bias"),
-                "trend": trend.get("structure"),
-            }
-
-        play = newsplay.build(
-            news["events"],
-            pairs,
-            None,
-            hours_ahead=args.hours,
-            symbols=[pair["symbol"] for pair in pairs],
-            infos=infos,
-            headlines=headlines,
-        )
-
-        for item in play["symbols"]:
-            verdict = item["verdict"]
-
-            print(
-                f"\n=== {item['symbol']} "
-                f"{item['price']:.{item['dec']}f} "
-                f"({item['chg']:+.2f}% 24h) "
-                f"LEAN: {verdict['lean']} "
-                f"score {verdict['score']:+d} "
-                f"confidence {verdict['confidence']}"
-            )
-
-            if verdict["note"]:
-                print("  ! " + verdict["note"])
-
-            for reason in verdict["reasons"]:
-                print(
-                    f"  {reason['pts']:+4d}  "
-                    f"{reason['text']}"
-                )
-
-            selected_events = [
-                event
-                for event in item["events"]
-                if (
-                    not args.currency
-                    or event["ccy"] == args.currency.upper()
-                )
-            ]
-
-            if args.actual and args.event:
-                selected_events = [
-                    event
-                    for event in selected_events
-                    if args.event.lower() in event["title"].lower()
-                ]
-
-            for event in selected_events:
-                print(
-                    f"\n  {event['ccy']} {event['title']} "
-                    f"[{event['label']}] "
-                    f"{pd_time(event['ts'])} India time"
-                    + (
-                        "  (already released)"
-                        if event["past"]
-                        else ""
-                    )
-                )
-
-                print(
-                    f"    forecast {event['forecast'] or '-'}   "
-                    f"previous {event['previous'] or '-'}"
-                )
-
-                scenario = (
-                 
+if __name__ == "__main__":
+    main()
