@@ -6,6 +6,8 @@
   "AUDUSD|swing|Heikin-Ashi turn + stochastic (swing)|SELL|2026-11-27T18:00:00+00:00",
   "CADCHF|daily|RSI(2) extremes (daily)|BUY|2026-11-24T22:00:00+00:00",
   "CADJPY|daily|RSI(2) extremes (daily)|SELL|2026-11-24T22:00:00+00:00",
+  "CHFJPY|kfx_smc|SELL|2026-11-30T13:00:00+00:00|2026-11-30T13:00:00+00:00",
+  "EURCAD|kfx_smc|SELL|2026-11-30T13:00:00+00:00|2026-11-30T13:00:00+00:00",
   "EURCHF|daily|Donchian breakout (daily)|SELL|2026-11-24T22:00:00+00:00",
   "EURCHF|swing|Heikin-Ashi turn + stochastic (swing)|SELL|2026-11-27T14:00:00+00:00",
   "EURGBP|swing|Breakout + retest (swing)|SELL|2026-11-27T18:00:00+00:00",
