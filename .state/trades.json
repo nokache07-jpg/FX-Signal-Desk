@@ -379,7 +379,7 @@
       "tp1": 1.5551799535751343,
       "tp2": 1.5548399686813354,
       "signal_time": "2026-11-30T13:15:00+00:00",
-      "last_checked": "2026-11-30T15:40:00+00:00",
+      "last_checked": "2026-11-30T16:40:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -395,7 +395,7 @@
       "tp1": 190.05099487304688,
       "tp2": 190.04600524902344,
       "signal_time": "2026-11-30T13:15:00+00:00",
-      "last_checked": "2026-11-30T15:40:00+00:00",
+      "last_checked": "2026-11-30T16:40:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
