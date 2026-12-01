@@ -235,10 +235,10 @@
       "tp1": 0.5520677182974254,
       "tp2": 0.5486654468182395,
       "signal_time": "2026-11-28T02:00:00+00:00",
-      "last_checked": "2026-12-01T06:00:00+00:00",
+      "last_checked": "2026-12-01T10:00:00+00:00",
       "entry_type": "market",
-      "status": "OPEN",
-      "outcome_time": null
+      "status": "LOSS",
+      "outcome_time": "2026-12-01T10:00:00+00:00"
     },
     {
       "id": "AUDCAD|SELL|Trend pullback (swing)|4h|2026-11-28T02:00:00+00:00",
@@ -283,10 +283,10 @@
       "tp1": 0.4545193354262814,
       "tp2": 0.44993801116165677,
       "signal_time": "2026-11-28T02:00:00+00:00",
-      "last_checked": "2026-12-01T06:00:00+00:00",
+      "last_checked": "2026-12-01T10:00:00+00:00",
       "entry_type": "market",
-      "status": "OPEN",
-      "outcome_time": null
+      "status": "LOSS",
+      "outcome_time": "2026-12-01T10:00:00+00:00"
     },
     {
       "id": "CADJPY|SELL|RSI(2) extremes (daily)|1d|2026-11-27T22:00:00+00:00",
@@ -411,10 +411,10 @@
       "tp1": 1.3047336339950562,
       "tp2": 1.3048697710037231,
       "signal_time": "2026-12-01T01:45:00+00:00",
-      "last_checked": "2026-12-01T13:10:00+00:00",
+      "last_checked": "2026-12-01T13:45:00+00:00",
       "entry_type": "limit",
-      "status": "PENDING",
-      "outcome_time": null
+      "status": "LOSS",
+      "outcome_time": "2026-12-01T13:45:00+00:00"
     },
     {
       "id": "AUDUSD|BUY|KFX SMC|5m|2026-12-01T01:45:00+00:00",
@@ -427,7 +427,7 @@
       "tp1": 0.6630420088768005,
       "tp2": 0.663129985332489,
       "signal_time": "2026-12-01T01:45:00+00:00",
-      "last_checked": "2026-12-01T13:10:00+00:00",
+      "last_checked": "2026-12-01T15:30:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -447,6 +447,22 @@
       "entry_type": "limit",
       "status": "LOSS",
       "outcome_time": "2026-12-01T10:05:00+00:00"
+    },
+    {
+      "id": "USDCAD|BUY|KFX SMC|5m|2026-12-01T15:30:00+00:00",
+      "symbol": "USDCAD",
+      "side": "BUY",
+      "strategy": "KFX SMC",
+      "timeframe": "5m",
+      "entry": 1.4242249727249146,
+      "sl": 1.4233656821430276,
+      "tp1": 1.4257999658584595,
+      "tp2": 1.4258699417114258,
+      "signal_time": "2026-12-01T15:30:00+00:00",
+      "last_checked": "2026-12-01T15:30:00+00:00",
+      "entry_type": "limit",
+      "status": "PENDING",
+      "outcome_time": null
     }
   ],
   "last_report_date": null

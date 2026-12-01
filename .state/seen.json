@@ -24,6 +24,7 @@
   "NZDCHF|swing|Trend pullback (swing)|SELL|2026-11-27T14:00:00+00:00",
   "NZDUSD|swing|Heikin-Ashi turn + stochastic (swing)|SELL|2026-11-27T14:00:00+00:00",
   "USDCAD|daily|RSI(2) extremes (daily)|BUY|2026-11-24T22:00:00+00:00",
+  "USDCAD|kfx_smc|BUY|2026-12-01T15:00:00+00:00|2026-12-01T15:00:00+00:00",
   "USDCHF|daily|RSI(2) extremes (daily)|BUY|2026-11-24T22:00:00+00:00",
   "USOIL|swing|Failed breakout fade (swing)|SELL|2026-11-27T13:00:00+00:00",
   "XAGUSD|swing|RSI(2) extremes (swing)|SELL|2026-11-27T13:00:00+00:00"
