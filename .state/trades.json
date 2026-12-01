@@ -331,7 +331,7 @@
       "tp1": 41.27897787904304,
       "tp2": 40.781773576921964,
       "signal_time": "2026-11-27T21:00:00+00:00",
-      "last_checked": "2026-12-01T05:00:00+00:00",
+      "last_checked": "2026-12-01T09:00:00+00:00",
       "entry_type": "market",
       "status": "OPEN",
       "outcome_time": null
@@ -411,7 +411,7 @@
       "tp1": 1.3047336339950562,
       "tp2": 1.3048697710037231,
       "signal_time": "2026-12-01T01:45:00+00:00",
-      "last_checked": "2026-12-01T11:00:00+00:00",
+      "last_checked": "2026-12-01T13:10:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -427,7 +427,7 @@
       "tp1": 0.6630420088768005,
       "tp2": 0.663129985332489,
       "signal_time": "2026-12-01T01:45:00+00:00",
-      "last_checked": "2026-12-01T11:00:00+00:00",
+      "last_checked": "2026-12-01T13:10:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
