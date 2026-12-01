@@ -13,6 +13,7 @@
   "EURCHF|swing|Heikin-Ashi turn + stochastic (swing)|SELL|2026-11-27T14:00:00+00:00",
   "EURGBP|swing|Breakout + retest (swing)|SELL|2026-11-27T18:00:00+00:00",
   "GBPAUD|daily|Pattern: Bull Flag|BUY|2026-11-19T22:00:00+00:00",
+  "GBPAUD|kfx_smc|SELL|2026-12-01T08:15:00+00:00|2026-12-01T08:15:00+00:00",
   "GBPCAD|swing|Trend pullback (swing)|SELL|2026-11-27T14:00:00+00:00",
   "GBPCHF|daily|Failed breakout fade (daily)|BUY|2026-11-26T22:00:00+00:00",
   "GBPJPY|kfx_smc|BUY|2026-11-30T09:00:00+00:00|2026-11-30T09:00:00+00:00",

@@ -379,7 +379,7 @@
       "tp1": 1.5551799535751343,
       "tp2": 1.5548399686813354,
       "signal_time": "2026-11-30T13:15:00+00:00",
-      "last_checked": "2026-12-01T06:00:00+00:00",
+      "last_checked": "2026-12-01T08:35:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -395,10 +395,10 @@
       "tp1": 190.05099487304688,
       "tp2": 190.04600524902344,
       "signal_time": "2026-11-30T13:15:00+00:00",
-      "last_checked": "2026-12-01T06:00:00+00:00",
+      "last_checked": "2026-12-01T07:35:00+00:00",
       "entry_type": "limit",
-      "status": "PENDING",
-      "outcome_time": null
+      "status": "LOSS",
+      "outcome_time": "2026-12-01T07:35:00+00:00"
     },
     {
       "id": "GBPUSD|BUY|KFX SMC|5m|2026-12-01T01:45:00+00:00",
@@ -411,7 +411,7 @@
       "tp1": 1.3047336339950562,
       "tp2": 1.3048697710037231,
       "signal_time": "2026-12-01T01:45:00+00:00",
-      "last_checked": "2026-12-01T06:00:00+00:00",
+      "last_checked": "2026-12-01T08:35:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -427,7 +427,23 @@
       "tp1": 0.6630420088768005,
       "tp2": 0.663129985332489,
       "signal_time": "2026-12-01T01:45:00+00:00",
-      "last_checked": "2026-12-01T06:00:00+00:00",
+      "last_checked": "2026-12-01T08:35:00+00:00",
+      "entry_type": "limit",
+      "status": "PENDING",
+      "outcome_time": null
+    },
+    {
+      "id": "GBPAUD|SELL|KFX SMC|5m|2026-12-01T08:35:00+00:00",
+      "symbol": "GBPAUD",
+      "side": "SELL",
+      "strategy": "KFX SMC",
+      "timeframe": "5m",
+      "entry": 1.9672849774360657,
+      "sl": 1.9685261734871728,
+      "tp1": 1.964269995689392,
+      "tp2": 1.9639899730682373,
+      "signal_time": "2026-12-01T08:35:00+00:00",
+      "last_checked": "2026-12-01T08:35:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
