@@ -463,6 +463,22 @@
       "entry_type": "limit",
       "status": "LOSS",
       "outcome_time": "2026-12-01T15:50:00+00:00"
+    },
+    {
+      "id": "XAGUSD|BUY|KFX SMC|5m|2026-12-02T05:35:00+00:00",
+      "symbol": "XAGUSD",
+      "side": "BUY",
+      "strategy": "KFX SMC",
+      "timeframe": "5m",
+      "entry": 43.38250160217285,
+      "sl": 43.31191424416876,
+      "tp1": 43.48500061035156,
+      "tp2": 43.5,
+      "signal_time": "2026-12-02T05:35:00+00:00",
+      "last_checked": "2026-12-02T05:35:00+00:00",
+      "entry_type": "limit",
+      "status": "PENDING",
+      "outcome_time": null
     }
   ],
   "last_report_date": null
