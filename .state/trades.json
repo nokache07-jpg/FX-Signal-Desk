@@ -331,7 +331,7 @@
       "tp1": 41.27897787904304,
       "tp2": 40.781773576921964,
       "signal_time": "2026-11-27T21:00:00+00:00",
-      "last_checked": "2026-12-01T21:00:00+00:00",
+      "last_checked": "2026-12-02T01:00:00+00:00",
       "entry_type": "market",
       "status": "OPEN",
       "outcome_time": null
@@ -475,7 +475,23 @@
       "tp1": 43.48500061035156,
       "tp2": 43.5,
       "signal_time": "2026-12-02T05:35:00+00:00",
-      "last_checked": "2026-12-02T05:35:00+00:00",
+      "last_checked": "2026-12-02T05:40:00+00:00",
+      "entry_type": "limit",
+      "status": "LOSS",
+      "outcome_time": "2026-12-02T05:40:00+00:00"
+    },
+    {
+      "id": "GBPUSD|BUY|KFX SMC|5m|2026-12-02T07:50:00+00:00",
+      "symbol": "GBPUSD",
+      "side": "BUY",
+      "strategy": "KFX SMC",
+      "timeframe": "5m",
+      "entry": 1.3016341924667358,
+      "sl": 1.3015085622479867,
+      "tp1": 1.3019646406173706,
+      "tp2": 1.3020495176315308,
+      "signal_time": "2026-12-02T07:50:00+00:00",
+      "last_checked": "2026-12-02T07:50:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
