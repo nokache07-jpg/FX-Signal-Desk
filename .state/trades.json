@@ -331,7 +331,7 @@
       "tp1": 41.27897787904304,
       "tp2": 40.781773576921964,
       "signal_time": "2026-11-27T21:00:00+00:00",
-      "last_checked": "2026-12-02T17:00:00+00:00",
+      "last_checked": "2026-12-02T21:00:00+00:00",
       "entry_type": "market",
       "status": "OPEN",
       "outcome_time": null
@@ -507,7 +507,7 @@
       "tp1": 1.4221999645233154,
       "tp2": 1.4220999479293823,
       "signal_time": "2026-12-02T14:55:00+00:00",
-      "last_checked": "2026-12-02T23:10:00+00:00",
+      "last_checked": "2026-12-03T01:15:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -523,9 +523,25 @@
       "tp1": 0.6651589870452881,
       "tp2": 0.665336012840271,
       "signal_time": "2026-12-02T14:55:00+00:00",
-      "last_checked": "2026-12-02T23:10:00+00:00",
+      "last_checked": "2026-12-03T00:15:00+00:00",
       "entry_type": "limit",
-      "status": "OPEN",
+      "status": "LOSS",
+      "outcome_time": "2026-12-03T00:15:00+00:00"
+    },
+    {
+      "id": "USDCHF|BUY|KFX SMC|5m|2026-12-03T01:15:00+00:00",
+      "symbol": "USDCHF",
+      "side": "BUY",
+      "strategy": "KFX SMC",
+      "timeframe": "5m",
+      "entry": 0.849384993314743,
+      "sl": 0.8491364387545121,
+      "tp1": 0.8503000140190125,
+      "tp2": 0.8511499762535095,
+      "signal_time": "2026-12-03T01:15:00+00:00",
+      "last_checked": "2026-12-03T01:15:00+00:00",
+      "entry_type": "limit",
+      "status": "PENDING",
       "outcome_time": null
     }
   ],
