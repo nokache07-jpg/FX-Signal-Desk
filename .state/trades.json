@@ -507,10 +507,10 @@
       "tp1": 1.4221999645233154,
       "tp2": 1.4220999479293823,
       "signal_time": "2026-12-02T14:55:00+00:00",
-      "last_checked": "2026-12-03T01:15:00+00:00",
+      "last_checked": "2026-12-03T02:15:00+00:00",
       "entry_type": "limit",
-      "status": "PENDING",
-      "outcome_time": null
+      "status": "LOSS",
+      "outcome_time": "2026-12-03T02:15:00+00:00"
     },
     {
       "id": "AUDUSD|BUY|KFX SMC|5m|2026-12-02T14:55:00+00:00",
@@ -539,7 +539,7 @@
       "tp1": 0.8503000140190125,
       "tp2": 0.8511499762535095,
       "signal_time": "2026-12-03T01:15:00+00:00",
-      "last_checked": "2026-12-03T01:15:00+00:00",
+      "last_checked": "2026-12-03T03:55:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
