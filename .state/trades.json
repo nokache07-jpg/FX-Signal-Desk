@@ -43,7 +43,7 @@
       "tp1": 1.4340595090552979,
       "tp2": 1.4365874152380005,
       "signal_time": "2026-11-27T22:00:00+00:00",
-      "last_checked": "2026-12-01T22:00:00+00:00",
+      "last_checked": "2026-12-02T22:00:00+00:00",
       "entry_type": "market",
       "status": "OPEN",
       "outcome_time": null
@@ -155,7 +155,7 @@
       "tp1": 1.1083095542525558,
       "tp2": 1.1217291100691376,
       "signal_time": "2026-11-27T22:00:00+00:00",
-      "last_checked": "2026-12-01T22:00:00+00:00",
+      "last_checked": "2026-12-02T22:00:00+00:00",
       "entry_type": "market",
       "status": "OPEN",
       "outcome_time": null
@@ -203,7 +203,7 @@
       "tp1": 2.406474947861663,
       "tp2": 2.4216598270969225,
       "signal_time": "2026-11-27T22:00:00+00:00",
-      "last_checked": "2026-12-01T22:00:00+00:00",
+      "last_checked": "2026-12-02T22:00:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -267,7 +267,7 @@
       "tp1": 0.9280105799954704,
       "tp2": 0.9142911375605209,
       "signal_time": "2026-11-27T22:00:00+00:00",
-      "last_checked": "2026-12-01T22:00:00+00:00",
+      "last_checked": "2026-12-02T22:00:00+00:00",
       "entry_type": "market",
       "status": "OPEN",
       "outcome_time": null
@@ -591,6 +591,38 @@
       "entry_type": "limit",
       "status": "WIN",
       "outcome_time": "2026-12-03T09:30:00+00:00"
+    },
+    {
+      "id": "EURGBP|SELL|KFX SMC|5m|2026-12-03T22:10:00+00:00",
+      "symbol": "EURGBP",
+      "side": "SELL",
+      "strategy": "KFX SMC",
+      "timeframe": "5m",
+      "entry": 0.8338899910449982,
+      "sl": 0.8341298569268727,
+      "tp1": 0.8332599997520447,
+      "tp2": 0.8331900238990784,
+      "signal_time": "2026-12-03T22:10:00+00:00",
+      "last_checked": "2026-12-03T22:10:00+00:00",
+      "entry_type": "limit",
+      "status": "PENDING",
+      "outcome_time": null
+    },
+    {
+      "id": "GBPJPY|SELL|KFX SMC|5m|2026-12-03T22:10:00+00:00",
+      "symbol": "GBPJPY",
+      "side": "SELL",
+      "strategy": "KFX SMC",
+      "timeframe": "5m",
+      "entry": 208.64450073242188,
+      "sl": 208.70187121119213,
+      "tp1": 208.39599609375,
+      "tp2": 208.39500427246094,
+      "signal_time": "2026-12-03T22:10:00+00:00",
+      "last_checked": "2026-12-03T22:10:00+00:00",
+      "entry_type": "limit",
+      "status": "PENDING",
+      "outcome_time": null
     }
   ],
   "last_report_date": null
