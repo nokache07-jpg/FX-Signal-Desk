@@ -603,10 +603,10 @@
       "tp1": 0.8332599997520447,
       "tp2": 0.8331900238990784,
       "signal_time": "2026-12-03T22:10:00+00:00",
-      "last_checked": "2026-12-03T22:10:00+00:00",
+      "last_checked": "2026-12-03T22:15:00+00:00",
       "entry_type": "limit",
-      "status": "PENDING",
-      "outcome_time": null
+      "status": "WIN",
+      "outcome_time": "2026-12-03T22:15:00+00:00"
     },
     {
       "id": "GBPJPY|SELL|KFX SMC|5m|2026-12-03T22:10:00+00:00",
@@ -619,10 +619,10 @@
       "tp1": 208.39599609375,
       "tp2": 208.39500427246094,
       "signal_time": "2026-12-03T22:10:00+00:00",
-      "last_checked": "2026-12-03T22:10:00+00:00",
+      "last_checked": "2026-12-03T22:15:00+00:00",
       "entry_type": "limit",
-      "status": "PENDING",
-      "outcome_time": null
+      "status": "WIN",
+      "outcome_time": "2026-12-03T22:15:00+00:00"
     }
   ],
   "last_report_date": null
