@@ -623,6 +623,22 @@
       "entry_type": "limit",
       "status": "WIN",
       "outcome_time": "2026-12-03T22:15:00+00:00"
+    },
+    {
+      "id": "EURNZD|BUY|KFX SMC|5m|2026-12-04T09:05:00+00:00",
+      "symbol": "EURNZD",
+      "side": "BUY",
+      "strategy": "KFX SMC",
+      "timeframe": "5m",
+      "entry": 2.008144974708557,
+      "sl": 2.007348103816348,
+      "tp1": 2.011620044708252,
+      "tp2": 2.0116798877716064,
+      "signal_time": "2026-12-04T09:05:00+00:00",
+      "last_checked": "2026-12-04T09:05:00+00:00",
+      "entry_type": "limit",
+      "status": "PENDING",
+      "outcome_time": null
     }
   ],
   "last_report_date": null
