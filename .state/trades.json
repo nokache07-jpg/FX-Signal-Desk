@@ -667,10 +667,10 @@
       "tp1": 1.9683899879455566,
       "tp2": 1.9680399894714355,
       "signal_time": "2026-12-04T13:50:00+00:00",
-      "last_checked": "2026-12-04T13:50:00+00:00",
+      "last_checked": "2026-12-04T15:00:00+00:00",
       "entry_type": "limit",
-      "status": "PENDING",
-      "outcome_time": null
+      "status": "LOSS",
+      "outcome_time": "2026-12-04T15:00:00+00:00"
     }
   ],
   "last_report_date": null
