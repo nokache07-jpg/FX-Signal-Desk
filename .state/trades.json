@@ -635,10 +635,10 @@
       "tp1": 2.011620044708252,
       "tp2": 2.0116798877716064,
       "signal_time": "2026-12-04T09:05:00+00:00",
-      "last_checked": "2026-12-04T12:40:00+00:00",
+      "last_checked": "2026-12-04T13:30:00+00:00",
       "entry_type": "limit",
-      "status": "PENDING",
-      "outcome_time": null
+      "status": "LOSS",
+      "outcome_time": "2026-12-04T13:30:00+00:00"
     },
     {
       "id": "AUDNZD|SELL|KFX SMC|5m|2026-12-04T10:20:00+00:00",
@@ -655,6 +655,22 @@
       "entry_type": "limit",
       "status": "LOSS",
       "outcome_time": "2026-12-04T12:10:00+00:00"
+    },
+    {
+      "id": "GBPAUD|SELL|KFX SMC|5m|2026-12-04T13:50:00+00:00",
+      "symbol": "GBPAUD",
+      "side": "SELL",
+      "strategy": "KFX SMC",
+      "timeframe": "5m",
+      "entry": 1.9721050262451172,
+      "sl": 1.9730113551415098,
+      "tp1": 1.9683899879455566,
+      "tp2": 1.9680399894714355,
+      "signal_time": "2026-12-04T13:50:00+00:00",
+      "last_checked": "2026-12-04T13:50:00+00:00",
+      "entry_type": "limit",
+      "status": "PENDING",
+      "outcome_time": null
     }
   ],
   "last_report_date": null
