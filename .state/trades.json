@@ -687,6 +687,38 @@
       "entry_type": "limit",
       "status": "WIN",
       "outcome_time": "2026-12-07T04:10:00+00:00"
+    },
+    {
+      "id": "GBPUSD|BUY|KFX SMC|5m|2026-12-07T15:25:00+00:00",
+      "symbol": "GBPUSD",
+      "side": "BUY",
+      "strategy": "KFX SMC",
+      "timeframe": "5m",
+      "entry": 1.2987605929374695,
+      "sl": 1.2981745077553761,
+      "tp1": 1.3008469343185425,
+      "tp2": 1.300931453704834,
+      "signal_time": "2026-12-07T15:25:00+00:00",
+      "last_checked": "2026-12-07T15:25:00+00:00",
+      "entry_type": "limit",
+      "status": "PENDING",
+      "outcome_time": null
+    },
+    {
+      "id": "GBPJPY|BUY|KFX SMC|5m|2026-12-07T15:25:00+00:00",
+      "symbol": "GBPJPY",
+      "side": "BUY",
+      "strategy": "KFX SMC",
+      "timeframe": "5m",
+      "entry": 208.21700286865234,
+      "sl": 208.09515388205162,
+      "tp1": 208.4739990234375,
+      "tp2": 208.48699951171875,
+      "signal_time": "2026-12-07T15:25:00+00:00",
+      "last_checked": "2026-12-07T15:25:00+00:00",
+      "entry_type": "limit",
+      "status": "PENDING",
+      "outcome_time": null
     }
   ],
   "last_report_date": null
