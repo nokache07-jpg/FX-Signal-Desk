@@ -699,7 +699,7 @@
       "tp1": 1.3008469343185425,
       "tp2": 1.300931453704834,
       "signal_time": "2026-12-07T15:25:00+00:00",
-      "last_checked": "2026-12-07T18:40:00+00:00",
+      "last_checked": "2026-12-07T20:15:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -715,7 +715,7 @@
       "tp1": 208.4739990234375,
       "tp2": 208.48699951171875,
       "signal_time": "2026-12-07T15:25:00+00:00",
-      "last_checked": "2026-12-07T18:40:00+00:00",
+      "last_checked": "2026-12-07T20:15:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -731,10 +731,10 @@
       "tp1": 0.5405405163764954,
       "tp2": 0.5405697822570801,
       "signal_time": "2026-12-07T18:40:00+00:00",
-      "last_checked": "2026-12-07T18:40:00+00:00",
+      "last_checked": "2026-12-07T19:20:00+00:00",
       "entry_type": "limit",
-      "status": "PENDING",
-      "outcome_time": null
+      "status": "LOSS",
+      "outcome_time": "2026-12-07T19:20:00+00:00"
     },
     {
       "id": "NZDJPY|BUY|KFX SMC|5m|2026-12-07T18:40:00+00:00",
@@ -747,10 +747,10 @@
       "tp1": 86.63200378417969,
       "tp2": 86.63899993896484,
       "signal_time": "2026-12-07T18:40:00+00:00",
-      "last_checked": "2026-12-07T18:40:00+00:00",
+      "last_checked": "2026-12-07T19:30:00+00:00",
       "entry_type": "limit",
-      "status": "PENDING",
-      "outcome_time": null
+      "status": "LOSS",
+      "outcome_time": "2026-12-07T19:30:00+00:00"
     }
   ],
   "last_report_date": null
