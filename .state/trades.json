@@ -43,7 +43,7 @@
       "tp1": 1.4340595090552979,
       "tp2": 1.4365874152380005,
       "signal_time": "2026-11-27T22:00:00+00:00",
-      "last_checked": "2026-12-03T22:00:00+00:00",
+      "last_checked": "2026-12-04T22:00:00+00:00",
       "entry_type": "market",
       "status": "OPEN",
       "outcome_time": null
@@ -155,7 +155,7 @@
       "tp1": 1.1083095542525558,
       "tp2": 1.1217291100691376,
       "signal_time": "2026-11-27T22:00:00+00:00",
-      "last_checked": "2026-12-03T22:00:00+00:00",
+      "last_checked": "2026-12-04T22:00:00+00:00",
       "entry_type": "market",
       "status": "OPEN",
       "outcome_time": null
@@ -203,7 +203,7 @@
       "tp1": 2.406474947861663,
       "tp2": 2.4216598270969225,
       "signal_time": "2026-11-27T22:00:00+00:00",
-      "last_checked": "2026-12-03T22:00:00+00:00",
+      "last_checked": "2026-12-04T22:00:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -267,7 +267,7 @@
       "tp1": 0.9280105799954704,
       "tp2": 0.9142911375605209,
       "signal_time": "2026-11-27T22:00:00+00:00",
-      "last_checked": "2026-12-03T22:00:00+00:00",
+      "last_checked": "2026-12-04T22:00:00+00:00",
       "entry_type": "market",
       "status": "OPEN",
       "outcome_time": null
@@ -671,6 +671,22 @@
       "entry_type": "limit",
       "status": "LOSS",
       "outcome_time": "2026-12-04T15:00:00+00:00"
+    },
+    {
+      "id": "AUDUSD|SELL|KFX SMC|5m|2026-12-07T01:00:00+00:00",
+      "symbol": "AUDUSD",
+      "side": "SELL",
+      "strategy": "KFX SMC",
+      "timeframe": "5m",
+      "entry": 0.6586965024471283,
+      "sl": 0.6589277078974008,
+      "tp1": 0.6582412123680115,
+      "tp2": 0.6581112146377563,
+      "signal_time": "2026-12-07T01:00:00+00:00",
+      "last_checked": "2026-12-07T01:00:00+00:00",
+      "entry_type": "limit",
+      "status": "PENDING",
+      "outcome_time": null
     }
   ],
   "last_report_date": null
