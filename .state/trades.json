@@ -683,10 +683,10 @@
       "tp1": 0.6582412123680115,
       "tp2": 0.6581112146377563,
       "signal_time": "2026-12-07T01:00:00+00:00",
-      "last_checked": "2026-12-07T03:30:00+00:00",
+      "last_checked": "2026-12-07T04:10:00+00:00",
       "entry_type": "limit",
-      "status": "PENDING",
-      "outcome_time": null
+      "status": "WIN",
+      "outcome_time": "2026-12-07T04:10:00+00:00"
     }
   ],
   "last_report_date": null
