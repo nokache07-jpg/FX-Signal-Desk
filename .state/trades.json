@@ -699,7 +699,7 @@
       "tp1": 1.3008469343185425,
       "tp2": 1.300931453704834,
       "signal_time": "2026-12-07T15:25:00+00:00",
-      "last_checked": "2026-12-07T22:30:00+00:00",
+      "last_checked": "2026-12-07T23:30:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -763,10 +763,10 @@
       "tp1": 0.8515200018882751,
       "tp2": 0.8514800071716309,
       "signal_time": "2026-12-07T22:30:00+00:00",
-      "last_checked": "2026-12-07T22:30:00+00:00",
+      "last_checked": "2026-12-07T23:00:00+00:00",
       "entry_type": "limit",
-      "status": "PENDING",
-      "outcome_time": null
+      "status": "WIN",
+      "outcome_time": "2026-12-07T23:00:00+00:00"
     }
   ],
   "last_report_date": null
