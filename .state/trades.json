@@ -43,7 +43,7 @@
       "tp1": 1.4340595090552979,
       "tp2": 1.4365874152380005,
       "signal_time": "2026-11-27T22:00:00+00:00",
-      "last_checked": "2026-12-04T22:00:00+00:00",
+      "last_checked": "2026-12-06T22:00:00+00:00",
       "entry_type": "market",
       "status": "OPEN",
       "outcome_time": null
@@ -155,10 +155,10 @@
       "tp1": 1.1083095542525558,
       "tp2": 1.1217291100691376,
       "signal_time": "2026-11-27T22:00:00+00:00",
-      "last_checked": "2026-12-04T22:00:00+00:00",
+      "last_checked": "2026-12-06T22:00:00+00:00",
       "entry_type": "market",
-      "status": "OPEN",
-      "outcome_time": null
+      "status": "WIN",
+      "outcome_time": "2026-12-06T22:00:00+00:00"
     },
     {
       "id": "GBPAUD|BUY|Pattern: Bull Flag|1d|2026-11-27T22:00:00+00:00",
@@ -203,7 +203,7 @@
       "tp1": 2.406474947861663,
       "tp2": 2.4216598270969225,
       "signal_time": "2026-11-27T22:00:00+00:00",
-      "last_checked": "2026-12-04T22:00:00+00:00",
+      "last_checked": "2026-12-06T22:00:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -267,7 +267,7 @@
       "tp1": 0.9280105799954704,
       "tp2": 0.9142911375605209,
       "signal_time": "2026-11-27T22:00:00+00:00",
-      "last_checked": "2026-12-04T22:00:00+00:00",
+      "last_checked": "2026-12-06T22:00:00+00:00",
       "entry_type": "market",
       "status": "OPEN",
       "outcome_time": null
@@ -699,7 +699,7 @@
       "tp1": 1.3008469343185425,
       "tp2": 1.300931453704834,
       "signal_time": "2026-12-07T15:25:00+00:00",
-      "last_checked": "2026-12-07T21:20:00+00:00",
+      "last_checked": "2026-12-07T22:30:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -715,10 +715,10 @@
       "tp1": 208.4739990234375,
       "tp2": 208.48699951171875,
       "signal_time": "2026-12-07T15:25:00+00:00",
-      "last_checked": "2026-12-07T21:20:00+00:00",
+      "last_checked": "2026-12-07T22:00:00+00:00",
       "entry_type": "limit",
-      "status": "PENDING",
-      "outcome_time": null
+      "status": "LOSS",
+      "outcome_time": "2026-12-07T22:00:00+00:00"
     },
     {
       "id": "NZDUSD|BUY|KFX SMC|5m|2026-12-07T18:40:00+00:00",
@@ -751,6 +751,22 @@
       "entry_type": "limit",
       "status": "LOSS",
       "outcome_time": "2026-12-07T19:30:00+00:00"
+    },
+    {
+      "id": "USDCHF|SELL|KFX SMC|5m|2026-12-07T22:30:00+00:00",
+      "symbol": "USDCHF",
+      "side": "SELL",
+      "strategy": "KFX SMC",
+      "timeframe": "5m",
+      "entry": 0.8526500165462494,
+      "sl": 0.8528547308099245,
+      "tp1": 0.8515200018882751,
+      "tp2": 0.8514800071716309,
+      "signal_time": "2026-12-07T22:30:00+00:00",
+      "last_checked": "2026-12-07T22:30:00+00:00",
+      "entry_type": "limit",
+      "status": "PENDING",
+      "outcome_time": null
     }
   ],
   "last_report_date": null
