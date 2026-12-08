@@ -699,10 +699,10 @@
       "tp1": 1.3008469343185425,
       "tp2": 1.300931453704834,
       "signal_time": "2026-12-07T15:25:00+00:00",
-      "last_checked": "2026-12-08T04:15:00+00:00",
+      "last_checked": "2026-12-08T04:50:00+00:00",
       "entry_type": "limit",
-      "status": "OPEN",
-      "outcome_time": null
+      "status": "LOSS",
+      "outcome_time": "2026-12-08T04:50:00+00:00"
     },
     {
       "id": "GBPJPY|BUY|KFX SMC|5m|2026-12-07T15:25:00+00:00",
