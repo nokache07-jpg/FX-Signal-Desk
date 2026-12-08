@@ -767,6 +767,22 @@
       "entry_type": "limit",
       "status": "WIN",
       "outcome_time": "2026-12-07T23:00:00+00:00"
+    },
+    {
+      "id": "EURGBP|SELL|KFX SMC|5m|2026-12-08T07:55:00+00:00",
+      "symbol": "EURGBP",
+      "side": "SELL",
+      "strategy": "KFX SMC",
+      "timeframe": "5m",
+      "entry": 0.8365899920463562,
+      "sl": 0.8366534677791186,
+      "tp1": 0.8358399868011475,
+      "tp2": 0.8358100056648254,
+      "signal_time": "2026-12-08T07:55:00+00:00",
+      "last_checked": "2026-12-08T07:55:00+00:00",
+      "entry_type": "limit",
+      "status": "PENDING",
+      "outcome_time": null
     }
   ],
   "last_report_date": null
