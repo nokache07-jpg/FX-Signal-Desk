@@ -779,7 +779,7 @@
       "tp1": 0.8358399868011475,
       "tp2": 0.8358100056648254,
       "signal_time": "2026-12-08T07:55:00+00:00",
-      "last_checked": "2026-12-09T06:50:00+00:00",
+      "last_checked": "2026-12-09T09:00:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -795,7 +795,7 @@
       "tp1": 1.4241399765014648,
       "tp2": 1.4241199493408203,
       "signal_time": "2026-12-08T16:20:00+00:00",
-      "last_checked": "2026-12-09T06:50:00+00:00",
+      "last_checked": "2026-12-09T09:00:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -847,6 +847,22 @@
       "entry_type": "limit",
       "status": "WIN",
       "outcome_time": "2026-12-08T22:45:00+00:00"
+    },
+    {
+      "id": "GBPCAD|BUY|KFX SMC|5m|2026-12-09T09:00:00+00:00",
+      "symbol": "GBPCAD",
+      "side": "BUY",
+      "strategy": "KFX SMC",
+      "timeframe": "5m",
+      "entry": 1.8550450205802917,
+      "sl": 1.8549031577424948,
+      "tp1": 1.8557699918746948,
+      "tp2": 1.857300043106079,
+      "signal_time": "2026-12-09T09:00:00+00:00",
+      "last_checked": "2026-12-09T09:00:00+00:00",
+      "entry_type": "limit",
+      "status": "PENDING",
+      "outcome_time": null
     }
   ],
   "last_report_date": null
