@@ -779,7 +779,7 @@
       "tp1": 0.8358399868011475,
       "tp2": 0.8358100056648254,
       "signal_time": "2026-12-08T07:55:00+00:00",
-      "last_checked": "2026-12-09T10:50:00+00:00",
+      "last_checked": "2026-12-09T12:30:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -795,9 +795,9 @@
       "tp1": 1.4241399765014648,
       "tp2": 1.4241199493408203,
       "signal_time": "2026-12-08T16:20:00+00:00",
-      "last_checked": "2026-12-09T10:50:00+00:00",
+      "last_checked": "2026-12-09T12:30:00+00:00",
       "entry_type": "limit",
-      "status": "PENDING",
+      "status": "OPEN",
       "outcome_time": null
     },
     {
@@ -859,7 +859,7 @@
       "tp1": 1.8557699918746948,
       "tp2": 1.857300043106079,
       "signal_time": "2026-12-09T09:00:00+00:00",
-      "last_checked": "2026-12-09T10:50:00+00:00",
+      "last_checked": "2026-12-09T12:30:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -875,10 +875,10 @@
       "tp1": 1.9791300296783447,
       "tp2": 1.9791699647903442,
       "signal_time": "2026-12-09T10:50:00+00:00",
-      "last_checked": "2026-12-09T10:50:00+00:00",
+      "last_checked": "2026-12-09T11:20:00+00:00",
       "entry_type": "limit",
-      "status": "PENDING",
-      "outcome_time": null
+      "status": "LOSS",
+      "outcome_time": "2026-12-09T11:20:00+00:00"
     }
   ],
   "last_report_date": null
