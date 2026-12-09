@@ -779,7 +779,7 @@
       "tp1": 0.8358399868011475,
       "tp2": 0.8358100056648254,
       "signal_time": "2026-12-08T07:55:00+00:00",
-      "last_checked": "2026-12-09T20:10:00+00:00",
+      "last_checked": "2026-12-09T21:25:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -859,7 +859,7 @@
       "tp1": 1.8557699918746948,
       "tp2": 1.857300043106079,
       "signal_time": "2026-12-09T09:00:00+00:00",
-      "last_checked": "2026-12-09T20:10:00+00:00",
+      "last_checked": "2026-12-09T21:25:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -891,10 +891,10 @@
       "tp1": 1.088020920753479,
       "tp2": 1.088139295578003,
       "signal_time": "2026-12-09T20:10:00+00:00",
-      "last_checked": "2026-12-09T20:10:00+00:00",
+      "last_checked": "2026-12-09T20:15:00+00:00",
       "entry_type": "limit",
-      "status": "PENDING",
-      "outcome_time": null
+      "status": "LOSS",
+      "outcome_time": "2026-12-09T20:15:00+00:00"
     },
     {
       "id": "EURCAD|BUY|KFX SMC|5m|2026-12-09T20:10:00+00:00",
@@ -907,7 +907,7 @@
       "tp1": 1.5570000410079956,
       "tp2": 1.5570399761199951,
       "signal_time": "2026-12-09T20:10:00+00:00",
-      "last_checked": "2026-12-09T20:10:00+00:00",
+      "last_checked": "2026-12-09T21:25:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -923,7 +923,7 @@
       "tp1": 1.8660800457000732,
       "tp2": 1.8661600351333618,
       "signal_time": "2026-12-09T20:10:00+00:00",
-      "last_checked": "2026-12-09T20:10:00+00:00",
+      "last_checked": "2026-12-09T21:25:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -939,10 +939,10 @@
       "tp1": 3826.300048828125,
       "tp2": 3841.699951171875,
       "signal_time": "2026-12-09T20:05:00+00:00",
-      "last_checked": "2026-12-09T20:05:00+00:00",
+      "last_checked": "2026-12-09T20:40:00+00:00",
       "entry_type": "limit",
-      "status": "PENDING",
-      "outcome_time": null
+      "status": "WIN",
+      "outcome_time": "2026-12-09T20:40:00+00:00"
     },
     {
       "id": "XAGUSD|BUY|KFX SMC|5m|2026-12-09T20:05:00+00:00",
@@ -955,7 +955,23 @@
       "tp1": 46.54999923706055,
       "tp2": 46.60499954223633,
       "signal_time": "2026-12-09T20:05:00+00:00",
-      "last_checked": "2026-12-09T20:05:00+00:00",
+      "last_checked": "2026-12-09T20:20:00+00:00",
+      "entry_type": "limit",
+      "status": "LOSS",
+      "outcome_time": "2026-12-09T20:20:00+00:00"
+    },
+    {
+      "id": "USDCAD|SELL|KFX SMC|5m|2026-12-09T21:25:00+00:00",
+      "symbol": "USDCAD",
+      "side": "SELL",
+      "strategy": "KFX SMC",
+      "timeframe": "5m",
+      "entry": 1.4302600026130676,
+      "sl": 1.4308004682239468,
+      "tp1": 1.4291000366210938,
+      "tp2": 1.4291000366210938,
+      "signal_time": "2026-12-09T21:25:00+00:00",
+      "last_checked": "2026-12-09T21:25:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
