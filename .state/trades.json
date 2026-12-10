@@ -779,7 +779,7 @@
       "tp1": 0.8358399868011475,
       "tp2": 0.8358100056648254,
       "signal_time": "2026-12-08T07:55:00+00:00",
-      "last_checked": "2026-12-10T08:50:00+00:00",
+      "last_checked": "2026-12-10T10:40:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -859,7 +859,7 @@
       "tp1": 1.8557699918746948,
       "tp2": 1.857300043106079,
       "signal_time": "2026-12-09T09:00:00+00:00",
-      "last_checked": "2026-12-10T08:50:00+00:00",
+      "last_checked": "2026-12-10T10:40:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -907,7 +907,7 @@
       "tp1": 1.5570000410079956,
       "tp2": 1.5570399761199951,
       "signal_time": "2026-12-09T20:10:00+00:00",
-      "last_checked": "2026-12-10T08:50:00+00:00",
+      "last_checked": "2026-12-10T10:40:00+00:00",
       "entry_type": "limit",
       "status": "OPEN",
       "outcome_time": null
@@ -987,7 +987,7 @@
       "tp1": 0.92985999584198,
       "tp2": 0.9298999905586243,
       "signal_time": "2026-12-10T08:50:00+00:00",
-      "last_checked": "2026-12-10T08:50:00+00:00",
+      "last_checked": "2026-12-10T10:40:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -1003,7 +1003,7 @@
       "tp1": 1.1160999536514282,
       "tp2": 1.1135138466052839,
       "signal_time": "2026-12-10T08:50:00+00:00",
-      "last_checked": "2026-12-10T08:50:00+00:00",
+      "last_checked": "2026-12-10T10:40:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
