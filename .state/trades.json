@@ -779,7 +779,7 @@
       "tp1": 0.8358399868011475,
       "tp2": 0.8358100056648254,
       "signal_time": "2026-12-08T07:55:00+00:00",
-      "last_checked": "2026-12-11T11:10:00+00:00",
+      "last_checked": "2026-12-11T12:45:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -859,7 +859,7 @@
       "tp1": 1.8557699918746948,
       "tp2": 1.857300043106079,
       "signal_time": "2026-12-09T09:00:00+00:00",
-      "last_checked": "2026-12-11T11:10:00+00:00",
+      "last_checked": "2026-12-11T12:45:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -987,10 +987,10 @@
       "tp1": 0.92985999584198,
       "tp2": 0.9298999905586243,
       "signal_time": "2026-12-10T08:50:00+00:00",
-      "last_checked": "2026-12-11T11:10:00+00:00",
+      "last_checked": "2026-12-11T12:45:00+00:00",
       "entry_type": "limit",
-      "status": "OPEN",
-      "outcome_time": null
+      "status": "WIN",
+      "outcome_time": "2026-12-11T12:45:00+00:00"
     },
     {
       "id": "GBPCHF|BUY|KFX SMC|5m|2026-12-10T08:50:00+00:00",
@@ -1019,7 +1019,7 @@
       "tp1": 1.43271005153656,
       "tp2": 1.4328099489212036,
       "signal_time": "2026-12-10T14:20:00+00:00",
-      "last_checked": "2026-12-11T11:10:00+00:00",
+      "last_checked": "2026-12-11T12:45:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -1067,7 +1067,7 @@
       "tp1": 1.1093800067901611,
       "tp2": 1.1087499856948853,
       "signal_time": "2026-12-11T09:35:00+00:00",
-      "last_checked": "2026-12-11T11:10:00+00:00",
+      "last_checked": "2026-12-11T12:45:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
