@@ -267,7 +267,7 @@
       "tp1": 0.9280105799954704,
       "tp2": 0.9142911375605209,
       "signal_time": "2026-11-27T22:00:00+00:00",
-      "last_checked": "2026-12-10T22:00:00+00:00",
+      "last_checked": "2026-12-11T22:00:00+00:00",
       "entry_type": "market",
       "status": "OPEN",
       "outcome_time": null
@@ -779,7 +779,7 @@
       "tp1": 0.8358399868011475,
       "tp2": 0.8358100056648254,
       "signal_time": "2026-12-08T07:55:00+00:00",
-      "last_checked": "2026-12-11T22:25:00+00:00",
+      "last_checked": "2026-12-14T01:25:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -1019,7 +1019,7 @@
       "tp1": 1.43271005153656,
       "tp2": 1.4328099489212036,
       "signal_time": "2026-12-10T14:20:00+00:00",
-      "last_checked": "2026-12-11T23:00:00+00:00",
+      "last_checked": "2026-12-14T01:25:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
@@ -1083,7 +1083,23 @@
       "tp1": 44.060001373291016,
       "tp2": 44.06999969482422,
       "signal_time": "2026-12-11T21:40:00+00:00",
-      "last_checked": "2026-12-11T21:55:00+00:00",
+      "last_checked": "2026-12-14T01:00:00+00:00",
+      "entry_type": "limit",
+      "status": "WIN",
+      "outcome_time": "2026-12-14T01:00:00+00:00"
+    },
+    {
+      "id": "EURNZD|BUY|KFX SMC|5m|2026-12-14T01:25:00+00:00",
+      "symbol": "EURNZD",
+      "side": "BUY",
+      "strategy": "KFX SMC",
+      "timeframe": "5m",
+      "entry": 2.0023099184036255,
+      "sl": 2.0012409440666246,
+      "tp1": 2.005000114440918,
+      "tp2": 2.005000114440918,
+      "signal_time": "2026-12-14T01:25:00+00:00",
+      "last_checked": "2026-12-14T01:25:00+00:00",
       "entry_type": "limit",
       "status": "PENDING",
       "outcome_time": null
