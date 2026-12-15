@@ -53,7 +53,7 @@ This foundation does not yet fetch YouTube transcripts, crawl websites, call a l
 | K-SMC signal scanner and Telegram delivery | Existing live signal path; preserved during migration |
 | Source registry and permission-aware metadata | Foundation added |
 | Attributed concept registry | Foundation added |
-| Structured strategy candidate registry | Foundation added |
+| Structured strategy candidate registry | Foundation added; K-SMC baseline registered |
 | Experiment records and screening gate | Foundation added |
 | Video/web ingestion and transcript processing | Not implemented |
 | AI concept extraction and conflict analysis | Not implemented |

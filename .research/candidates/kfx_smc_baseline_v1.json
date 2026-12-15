@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "candidate_id": "kfx_smc_baseline_v1",
+  "strategy_id": "kfx_smc",
+  "name": "KFX SMC Baseline",
+  "version": "1.0.0",
+  "origin": "manual_baseline",
+  "hypothesis": "A recent 15-minute BOS or CHOCH, followed by a post-break OB/FVG/supply-demand POI and confirmed inducement, may provide a repeatable 5-minute entry model. This remains a hypothesis until independently evaluated on unseen data.",
+  "status": "testing",
+  "execution_status": "adapter_required",
+  "markets": [
+    "EURUSD",
+    "GBPUSD",
+    "USDJPY",
+    "USDCHF",
+    "USDCAD",
+    "AUDUSD",
+    "NZDUSD",
+    "EURGBP",
+    "EURJPY",
+    "EURCHF",
+    "EURAUD",
+    "EURCAD",
+    "EURNZD",
+    "GBPJPY",
+    "GBPCHF",
+    "GBPAUD",
+    "GBPCAD",
+    "GBPNZD",
+    "AUDJPY",
+    "AUDCHF",
+    "AUDCAD",
+    "AUDNZD",
+    "NZDJPY",
+    "NZDCHF",
+    "NZDCAD",
+    "CADJPY",
+    "CADCHF",
+    "CHFJPY",
+    "XAUUSD",
+    "XAGUSD",
+    "USOIL"
+  ],
+  "timeframes": [
+    "4h",
+    "15m",
+    "5m"
+  ],
+  "source_ids": [],
+  "concept_ids": [],
+  "rule_spec": {
+    "context": {
+      "timeframe": "4h",
+      "role": "descriptive_only",
+      "blocks_setup_when_context_is_opposite": false
+    },
+    "setup": {
+      "timeframe": "15m",
+      "required_structure_event": [
+        "BOS",
+        "CHOCH"
+      ],
+      "poi_families": [
+        "OB",
+        "FVG",
+        "SD"
+      ],
+      "poi_must_form_after_structure_event": true,
+      "invalidation": "A close through the POI far edge invalidates the zone.",
+      "ranking": "Prefer overlapping POI families, then freshness and proximity."
+    },
+    "entry": {
+      "timeframe": "5m",
+      "inducement_priority": [
+        "PBID",
+        "15m_LEG_ID"
+      ],
+      "first_touch_rule": "Inducement must be confirmed before the first POI-touch candle; otherwise that POI is cancelled.",
+      "touched_poi": "Require a reaction confirmation close within one 5m candle after first touch, then use a market entry.",
+      "untouched_poi": "Require recent post-POI inducement, then place a limit entry at the POI midpoint if price remains on the correct side."
+    },
+    "risk": {
+      "stop_loss": "Beyond the far edge of the POI with a buffer of 0.1 times 15m ATR.",
+      "position_sizing": "Not performed by this signal strategy module; sizing is external/manual.",
+      "execution_note": "Signal generation only; no broker orders are placed by this module."
+    },
+    "exits": {
+      "first_target": "Nearest qualifying 15m swing liquidity.",
+      "second_target": "Next qualifying 15m swing liquidity, with a 2R fallback.",
+      "after_first_target": "Move stop-loss to breakeven manually."
+    }
+  },
+  "implementation": {
+    "module": "fxbot.kfx_strategy",
+    "callable": "evaluate_kfx",
+    "signal_delivery_module": "fxbot.scanner"
+  },
+  "notes": "Registered from the existing implementation as the baseline reference. Current scanner behaviour is preserved. The research system has not yet independently proven this candidate profitable; it must be adapted to the common research interface and tested out of sample before it is eligible for selection by the future adaptive signal engine."
+}

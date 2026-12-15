@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -176,3 +177,15 @@ def test_store_enforces_source_and_candidate_version_references(tmp_path):
     experiment = experiment_record()
     experiment_path = save_record(tmp_path, "experiments", experiment)
     assert experiment_path.stem == "exp_alpha_001"
+
+
+def test_existing_kfx_strategy_is_registered_as_an_unvalidated_baseline():
+    path = Path(__file__).resolve().parents[1] / ".research" / "candidates" / "kfx_smc_baseline_v1.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    candidate = validate_candidate(record)
+
+    assert candidate["strategy_id"] == "kfx_smc"
+    assert candidate["status"] == "testing"
+    assert candidate["execution_status"] == "adapter_required"
+    assert {"4h", "15m", "5m"}.issubset(set(candidate["timeframes"]))
+    assert len(candidate["markets"]) == 31
