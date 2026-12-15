@@ -1,0 +1,122 @@
+"""Small, atomic, file-based store for version-controlled research records."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import tempfile
+from pathlib import Path
+from typing import Any, Mapping
+
+from .models import validate_candidate, validate_concept, validate_experiment, validate_source
+
+
+VALIDATORS = {
+    "sources": ("source_id", validate_source),
+    "concepts": ("concept_id", validate_concept),
+    "candidates": ("strategy_id", validate_candidate),
+    "experiments": ("experiment_id", validate_experiment),
+}
+_SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
+
+
+def _directory(root: str | Path, collection: str) -> Path:
+    if collection not in VALIDATORS:
+        raise ValueError(f"unknown research collection: {collection}")
+    return Path(root).expanduser() / collection
+
+
+def _record_id(record: Mapping[str, Any], collection: str) -> str:
+    field = VALIDATORS[collection][0]
+    value = record.get(field)
+    if not isinstance(value, str) or not _SAFE_ID.fullmatch(value):
+        raise ValueError(f"{field} is missing or unsafe")
+    return value
+
+
+def _atomic_json(path: Path, value: Mapping[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle, temporary = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as stream:
+            json.dump(value, stream, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    except Exception:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+
+
+def save_record(
+    root: str | Path,
+    collection: str,
+    record: Mapping[str, Any],
+    *,
+    overwrite: bool = False,
+) -> Path:
+    """Validate and atomically save one immutable-by-default research record."""
+    if collection not in VALIDATORS:
+        raise ValueError(f"unknown research collection: {collection}")
+    _, validator = VALIDATORS[collection]
+    normalized = validator(record)
+    record_id = _record_id(normalized, collection)
+    path = _directory(root, collection) / f"{record_id}.json"
+    if path.exists() and not overwrite:
+        raise FileExistsError(f"{collection} record already exists: {record_id}")
+    _atomic_json(path, normalized)
+    return path
+
+
+def load_record(root: str | Path, collection: str, record_id: str) -> dict[str, Any]:
+    if collection not in VALIDATORS:
+        raise ValueError(f"unknown research collection: {collection}")
+    if not isinstance(record_id, str) or not _SAFE_ID.fullmatch(record_id):
+        raise ValueError("record_id is missing or unsafe")
+    path = _directory(root, collection) / f"{record_id}.json"
+    with path.open("r", encoding="utf-8") as stream:
+        value = json.load(stream)
+    if not isinstance(value, dict):
+        raise ValueError(f"invalid JSON record: {path}")
+    field, validator = VALIDATORS[collection]
+    normalized = validator(value)
+    if normalized[field] != record_id:
+        raise ValueError(f"record id does not match filename: {path}")
+    return normalized
+
+
+def list_records(root: str | Path, collection: str) -> list[dict[str, Any]]:
+    directory = _directory(root, collection)
+    if not directory.exists():
+        return []
+    field, validator = VALIDATORS[collection]
+    records = []
+    for path in sorted(directory.glob("*.json")):
+        with path.open("r", encoding="utf-8") as stream:
+            value = json.load(stream)
+        if not isinstance(value, dict):
+            raise ValueError(f"invalid JSON record: {path}")
+        normalized = validator(value)
+        if normalized[field] != path.stem:
+            raise ValueError(f"record id does not match filename: {path}")
+        records.append(normalized)
+    return records
+
+
+def research_status(root: str | Path = ".research") -> dict[str, Any]:
+    counts = {name: len(list_records(root, name)) for name in VALIDATORS}
+    candidates = list_records(root, "candidates")
+    status_counts: dict[str, int] = {}
+    for candidate in candidates:
+        status = candidate.get("status", "draft")
+        status_counts[status] = status_counts.get(status, 0) + 1
+    return {
+        "root": str(Path(root)),
+        "counts": counts,
+        "candidate_statuses": status_counts,
+        "note": "Stored knowledge and experiments are evidence records, not proof of profitability.",
+    }

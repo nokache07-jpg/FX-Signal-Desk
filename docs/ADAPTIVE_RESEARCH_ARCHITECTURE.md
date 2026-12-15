@@ -1,0 +1,79 @@
+# K FX Signals — Adaptive Research Architecture
+
+## Direction
+
+K FX Signals is moving from a single fixed strategy decision path toward a research-driven system that can discover, formalize, test and compare multiple strategy hypotheses.
+
+The current K-SMC scanner and its Telegram delivery path remain intact during the transition. K-SMC is retained as a baseline candidate, not treated as a permanent source of truth. New research code must not silently alter live signals.
+
+## The system is split into two isolated planes
+
+### 1. Research plane
+
+1. **Source registry** — records videos, articles, papers, books, datasets and user-provided material with stable IDs, attribution, timestamps and documented processing permissions.
+2. **Knowledge extraction** — converts permitted source material into attributed concepts, claims and evidence excerpts. Conflicting claims must remain visible; extraction confidence is not proof.
+3. **Strategy specification** — translates ideas into versioned, structured hypotheses covering market context, setup, entry, risk, exits and invalidation. Natural-language notes are not treated as executable code.
+4. **Strategy lab** — runs repeatable experiments using historical data and realistic spread, slippage and commission assumptions.
+5. **Market feedback** — paper/shadow tests candidates and records outcomes, market context and execution assumptions.
+6. **Research memory** — stores sources, concepts, candidate versions and experiment reports as traceable records.
+
+### 2. Signal plane
+
+The signal plane consumes only approved, versioned strategy implementations. A research model cannot edit the live scanner or activate its own candidate. Candidate selection by market regime comes later, after multiple candidates have passed independent validation.
+
+## First engineering milestone: research foundation
+
+The first implementation adds:
+- typed validation for source, concept, candidate and experiment records;
+- explicit processing-permission metadata for sources;
+- an atomic, file-based registry that can be reviewed and version-controlled;
+- a conservative experiment screen for sample size, expectancy, profit factor, drawdown, transaction costs, look-ahead checks and walk-forward checks;
+- a CLI for registering sources/candidates/experiments and checking the registry.
+
+This foundation does not yet fetch YouTube transcripts, crawl websites, call a language model, compile strategy rules or change live signal decisions. Those are later milestones and need real source adapters, permissions, an extraction provider and a tested strategy execution interface.
+
+## Research integrity rules
+
+- Publicly viewable does not automatically mean freely reusable. A source is not processable until its permission status is explicitly recorded as public domain, open-licensed, licensed, user-provided or permission-granted.
+- Every extracted concept must point to one or more source IDs and, where applicable, evidence excerpts with locations.
+- AI-generated claims, strategy ideas and market-derived observations remain hypotheses until tested.
+- Training, validation and out-of-sample results must be separated chronologically. No result may be promoted from training performance alone.
+- Backtests must account for transaction costs and conservative fills. Tests for look-ahead and data leakage are mandatory.
+- A passing statistical screen only makes a candidate eligible for independent review. It does not prove future profitability or activate a live strategy.
+- A candidate must have a versioned executable adapter and separate paper/shadow evidence before it can be considered for signal-plane use.
+- Research outputs and live decisions must be auditable and rollback-capable.
+
+## Current status
+
+| Component | Status |
+|---|---|
+| Market data, historical backtesting and strategy modules | Existing foundation; coverage and realism still need auditing |
+| K-SMC signal scanner and Telegram delivery | Existing live signal path; preserved during migration |
+| Source registry and permission-aware metadata | Foundation added |
+| Attributed concept registry | Foundation added |
+| Structured strategy candidate registry | Foundation added |
+| Experiment records and screening gate | Foundation added |
+| Video/web ingestion and transcript processing | Not implemented |
+| AI concept extraction and conflict analysis | Not implemented |
+| Strategy compiler / execution adapters | Not implemented |
+| Automated experiment orchestration | Not implemented |
+| Paper/shadow learning loop | Not implemented |
+| Regime-aware validated strategy selection | Not implemented |
+
+## Next milestones
+
+1. **Source ingestion adapters:** import user-provided transcripts/files and permitted public source metadata; add robust retries, deduplication and source attribution.
+2. **Knowledge extraction:** connect an explicitly configured model/provider, request structured outputs, store evidence spans and flag conflicts for review.
+3. **Strategy DSL and adapters:** define a safe, typed rule language and compile only supported features into executable candidate adapters.
+4. **Experiment orchestration:** evaluate strategy versions on chronologically separated data, with cost models, walk-forward tests and immutable reports.
+5. **Paper/shadow learning:** observe candidates on live market data without placing orders; compare expected and realized outcomes.
+6. **Adaptive selection:** compare only validated candidates by symbol, timeframe and detected regime; retain a safe fallback and rollback mechanism.
+
+## Commands
+
+    python -m fxbot.research status
+    python -m fxbot.research source add --type video --title "Example lesson" --locator "https://example.com/video" --permission unknown
+    python -m fxbot.research candidate validate candidate.json
+    python -m fxbot.research experiment gate experiment.json
+
+The registry is stored under .research by default. Records are JSON files organized by collection.
