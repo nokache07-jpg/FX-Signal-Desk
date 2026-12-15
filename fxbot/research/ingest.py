@@ -242,11 +242,22 @@ def _save_content(root: str | Path, content: str) -> tuple[str, str]:
     content = _normalise_text(content)
     raw = content.encode("utf-8")
     digest = hashlib.sha256(raw).hexdigest()
-    root_path = Path(root).expanduser()
+    root_path = Path(root).expanduser().resolve()
     directory = root_path / "content"
     directory.mkdir(parents=True, exist_ok=True)
+    if directory.resolve().parent != root_path.resolve():
+        raise ValueError("research content directory must be a direct child of the research root")
+    directory = directory.resolve()
     path = directory / f"{digest}.txt"
-    if not path.exists():
+    if path.exists():
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("existing content-hash path is not a regular file")
+        if path.stat().st_size != len(raw):
+            raise ValueError("existing content-hash file failed integrity verification")
+        existing = path.read_bytes()
+        if hashlib.sha256(existing).hexdigest() != digest:
+            raise ValueError("existing content-hash file failed integrity verification")
+    else:
         handle, temporary = tempfile.mkstemp(prefix=".source.", suffix=".tmp", dir=directory)
         try:
             with os.fdopen(handle, "wb") as stream:
@@ -452,6 +463,9 @@ def _extract_web_content(raw: bytes, mime: str, charset: str) -> tuple[str, dict
         parser.feed(decoded)
         parser.close()
         return parser.result()
+    except ValueError:
+        # Preserve meaningful validation errors such as an empty visible document.
+        raise
     except Exception as exc:
         raise ValueError(f"could not parse webpage HTML: {type(exc).__name__}") from exc
 
@@ -517,7 +531,9 @@ def import_webpage(
     content, page_meta = _extract_web_content(
         raw, mime, response_meta.get("charset", "utf-8")
     )
-    display_title = title or page_meta.get("title") or host
+    if len(content.encode("utf-8")) > max_bytes:
+        raise ValueError(f"extracted webpage text exceeds {max_bytes} byte limit")
+    display_title = title or page_meta.get("title") or page_meta.get("og:title") or host
     description = page_meta.get("description") or page_meta.get("og:description")
     page_creator = creator or page_meta.get("author") or page_meta.get("article:author")
     digest, content_location = _save_content(root, content)

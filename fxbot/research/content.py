@@ -31,6 +31,8 @@ def load_source_content(
     root_path = Path(root).expanduser().resolve()
     path = root_path / "content" / f"{digest}.txt"
     content_dir = (root_path / "content").resolve()
+    if content_dir.parent != root_path:
+        raise ValueError("research content directory must be a direct child of the research root")
     if path.resolve().parent != content_dir:
         raise ValueError("source content path is outside the research content directory")
     if not path.is_file():

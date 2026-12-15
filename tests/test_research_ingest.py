@@ -237,3 +237,16 @@ def test_fetcher_rejects_redirects_without_following_them(monkeypatch):
     with pytest.raises(ValueError, match="redirects are not followed"):
         _fetch_public_https("https://example.com/page")
     assert FakeConnection.requested is True
+
+
+def test_local_import_works_with_the_default_relative_research_root(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    source_file = tmp_path / "strategy-notes.txt"
+    source_file.write_text("Test every claim against market data.", encoding="utf-8")
+
+    result = import_local_file(source_file, root=".research")
+    source = load_record(Path(".research"), "sources", result["source_id"])
+    assert load_source_content(Path(".research"), source) == (
+        "Test every claim against market data."
+    )
+    assert Path(result["content_location"]).is_absolute() is False
