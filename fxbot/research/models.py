@@ -389,6 +389,12 @@ def validate_extraction(record: Mapping[str, Any]) -> dict[str, Any]:
             })
         return normalised
 
+    def validate_chunk_index(item: Mapping[str, Any], field: str) -> int:
+        index = item.get("chunk_index")
+        if isinstance(index, bool) or not isinstance(index, int) or not 0 <= index < chunks:
+            raise ValueError(f"{field}.chunk_index must reference an existing extraction chunk")
+        return index
+
     concepts = result.get("concepts")
     if not isinstance(concepts, list):
         raise ValueError("concepts must be a list")
@@ -405,7 +411,7 @@ def validate_extraction(record: Mapping[str, Any]) -> dict[str, Any]:
         if item["confidence"] > 1:
             raise ValueError("concept confidence must not exceed 1")
         item["evidence"] = validate_evidence(item.get("evidence"), "concept.evidence")
-        _number(item.get("chunk_index"), "concept.chunk_index", minimum=0.0)
+        validate_chunk_index(item, "concept")
 
     claims = result.get("claims")
     if not isinstance(claims, list):
@@ -430,7 +436,7 @@ def validate_extraction(record: Mapping[str, Any]) -> dict[str, Any]:
         item["evidence"] = validate_evidence(item.get("evidence"), "claim.evidence")
         if item.get("verification_status") != "not_independently_verified":
             raise ValueError("extracted claims must remain not_independently_verified")
-        _number(item.get("chunk_index"), "claim.chunk_index", minimum=0.0)
+        validate_chunk_index(item, "claim")
 
     rule_types = {"context", "setup", "entry", "exit", "risk", "filter", "execution"}
     rules = result.get("candidate_rules")
@@ -455,7 +461,7 @@ def validate_extraction(record: Mapping[str, Any]) -> dict[str, Any]:
         item["evidence"] = validate_evidence(item.get("evidence"), "candidate_rule.evidence")
         if item.get("execution_status") != "not_executable":
             raise ValueError("extracted candidate rules must remain not_executable")
-        _number(item.get("chunk_index"), "candidate_rule.chunk_index", minimum=0.0)
+        validate_chunk_index(item, "candidate_rule")
 
     uncertainties = result.get("uncertainties")
     if not isinstance(uncertainties, list):
@@ -468,7 +474,7 @@ def validate_extraction(record: Mapping[str, Any]) -> dict[str, Any]:
         item["evidence"] = validate_evidence(
             item.get("evidence", []), "uncertainty.evidence", required=False
         )
-        _number(item.get("chunk_index"), "uncertainty.chunk_index", minimum=0.0)
+        validate_chunk_index(item, "uncertainty")
 
     contradictions = result.get("contradictions")
     if not isinstance(contradictions, list):
@@ -482,8 +488,14 @@ def validate_extraction(record: Mapping[str, Any]) -> dict[str, Any]:
                 raise ValueError("contradiction indices must be non-negative integers")
         if a == b or a >= len(claims) or b >= len(claims):
             raise ValueError("contradiction indices must reference two different extracted claims")
+        chunk_index = validate_chunk_index(item, "contradiction")
+        if (
+            claims[a].get("chunk_index") != chunk_index
+            or claims[b].get("chunk_index") != chunk_index
+        ):
+            raise ValueError("contradictions must reference claims from the same chunk")
         item["explanation"] = _text(item.get("explanation"), "contradiction.explanation")
-        _number(item.get("chunk_index"), "contradiction.chunk_index", minimum=0.0)
+        validate_chunk_index(item, "contradiction")
 
     result["created_at"] = _timestamp(result.get("created_at", utc_now_iso()), "created_at")
     _json_value(result, "extraction")

@@ -48,7 +48,8 @@ def _check_references(root: str | Path, collection: str, record: Mapping[str, An
         source = load_record(root, "sources", record["source_id"])
         if source.get("content_sha256") != record["source_sha256"]:
             raise ValueError("extraction source hash does not match the registered source")
-        references = []\n    elif collection == "experiments":
+        references = []
+    elif collection == "experiments":
         candidate_id = record["candidate_id"]
         try:
             candidate = load_record(root, "candidates", candidate_id)
@@ -159,14 +160,16 @@ def research_status(root: str | Path = ".research") -> dict[str, Any]:
     for candidate in candidates:
         status = candidate.get("status", "draft")
         status_counts[status] = status_counts.get(status, 0) + 1
+    extractions = list_records(root, "extractions")
+    extraction_statuses: dict[str, int] = {}
+    for extraction in extractions:
+        status = extraction["status"]
+        extraction_statuses[status] = extraction_statuses.get(status, 0) + 1
     return {
         "root": str(Path(root)),
         "counts": counts,
         "candidate_statuses": status_counts,
         "source_ingestion_statuses": ingestion_counts,
-        "extraction_statuses": {
-            status: sum(1 for item in list_records(root, "extractions") if item["status"] == status)
-            for status in sorted({item["status"] for item in list_records(root, "extractions")})
-        },
+        "extraction_statuses": extraction_statuses,
         "note": "Stored knowledge and experiments are evidence records, not proof of profitability.",
     }
