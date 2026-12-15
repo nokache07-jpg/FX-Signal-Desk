@@ -11,7 +11,7 @@ The current K-SMC scanner and its Telegram delivery path remain intact during th
 ### 1. Research plane
 
 1. **Source acquisition and registry** — imports user-provided transcripts and supported local documents, plus explicitly permitted public HTTPS HTML/text pages. It records stable IDs, attribution, hashes and processing permissions. It does not yet fetch video/audio transcripts from platforms.
-2. **Knowledge extraction** — converts permitted source material into attributed concepts, claims and evidence excerpts. Conflicting claims must remain visible; extraction confidence is not proof.
+2. **Knowledge extraction** — sends permitted, hash-verified source text to an explicitly configured OpenAI-compatible model endpoint; extracts concepts, claims, descriptive candidate rules, uncertainties and within-source contradictions. Exact evidence excerpts are checked against the source and stored with character/line offsets. Output remains unreviewed; no strategy or signal is created.
 3. **Strategy specification** — translates ideas into versioned, structured hypotheses covering market context, setup, entry, risk, exits and invalidation. Natural-language notes are not treated as executable code.
 4. **Strategy lab** — runs repeatable experiments using historical data and realistic spread, slippage and commission assumptions.
 5. **Market feedback** — paper/shadow tests candidates and records outcomes, market context and execution assumptions.
@@ -56,7 +56,7 @@ The source-acquisition layer now imports user-supplied TXT/Markdown/CSV/JSON/SRT
 | Structured strategy candidate registry | Foundation added; K-SMC baseline registered |
 | Experiment records and screening gate | Foundation added |
 | Local transcript/document import and permission-gated HTTPS text-page import | Implemented; platform video/audio transcript fetching is not implemented |
-| AI concept extraction and conflict analysis | Not implemented |
+| AI concept extraction and within-source conflict analysis | Implemented as evidence-checked, unreviewed extraction; model endpoint must be configured |
 | Strategy compiler / execution adapters | Not implemented |
 | Automated experiment orchestration | Not implemented |
 | Paper/shadow learning loop | Not implemented |
@@ -76,8 +76,8 @@ The source-acquisition layer now imports user-supplied TXT/Markdown/CSV/JSON/SRT
     python -m fxbot.research status
     python -m fxbot.research source add --type video --title "Example lesson" --locator "https://example.com/video" --permission unknown
     python -m fxbot.research source import-file --file lesson.vtt --type transcript
-    python -m fxbot.research source import-url --url https://example.com/article --permission open_license
+    python -m fxbot.research source import-url --url https://example.com/article --permission open_license\n    # Configure KFX_LLM_BASE_URL, KFX_LLM_MODEL and optionally KFX_LLM_API_KEY\n    python -m fxbot.research extract src_... 
     python -m fxbot.research candidate validate candidate.json
     python -m fxbot.research experiment gate experiment.json
 
-The registry is stored under .research by default. Records are JSON files organized by collection.
+The registry is stored under .research by default. Records are JSON files organized by collection. Extraction requires an operator-configured OpenAI-compatible endpoint; there is no bundled model or hidden paid API. A local Ollama-compatible endpoint can be used without an API key. Imported source text is sent to the configured endpoint, so only process material that the operator is authorized to submit to that provider. Extractions remain in needs_review status and their candidate rules are never executable. Each evidence quote must exactly match the imported source. A quote proves attribution only, not truth or profitability.

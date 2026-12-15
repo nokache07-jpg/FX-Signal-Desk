@@ -333,3 +333,158 @@ def validate_experiment(record: Mapping[str, Any]) -> dict[str, Any]:
         result["notes"] = _text(result["notes"], "notes")
     _json_value(result, "experiment")
     return result
+
+
+def validate_extraction(record: Mapping[str, Any]) -> dict[str, Any]:
+    """Validate an immutable, evidence-linked AI extraction; never validate truth."""
+    if not isinstance(record, Mapping):
+        raise ValueError("extraction record must be an object")
+    result = dict(record)
+    result["schema_version"] = SCHEMA_VERSION
+    result["extraction_id"] = _text(result.get("extraction_id"), "extraction_id")
+    if not ID_PATTERN.fullmatch(result["extraction_id"]):
+        raise ValueError("extraction_id contains unsupported characters")
+    result["source_id"] = _text(result.get("source_id"), "source_id")
+    if not ID_PATTERN.fullmatch(result["source_id"]):
+        raise ValueError("source_id contains unsupported characters")
+    digest = _text(result.get("source_sha256"), "source_sha256")
+    if not SHA256_PATTERN.fullmatch(digest):
+        raise ValueError("source_sha256 must be a 64-character SHA-256 digest")
+    result["source_sha256"] = digest.lower()
+    for field in ("provider_name", "model_name", "extractor_version", "prompt_version"):
+        result[field] = _text(result.get(field), field)
+    if result.get("status") != "needs_review":
+        raise ValueError("AI extractions must remain in needs_review status")
+    chunks = result.get("chunk_count")
+    if isinstance(chunks, bool) or not isinstance(chunks, int) or chunks < 1:
+        raise ValueError("chunk_count must be a positive integer")
+
+    def validate_evidence(items: Any, field: str, *, required: bool = True) -> list[dict[str, Any]]:
+        if not isinstance(items, list):
+            raise ValueError(f"{field} must be a list")
+        if required and not items:
+            raise ValueError(f"{field} must include evidence")
+        normalised = []
+        for evidence in items:
+            if not isinstance(evidence, Mapping):
+                raise ValueError(f"{field} entries must be objects")
+            excerpt = _text(evidence.get("excerpt"), f"{field}.excerpt")
+            start = evidence.get("char_start")
+            end = evidence.get("char_end")
+            line_start = evidence.get("line_start")
+            line_end = evidence.get("line_end")
+            for value, label in (
+                (start, "char_start"), (end, "char_end"),
+                (line_start, "line_start"), (line_end, "line_end"),
+            ):
+                if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                    raise ValueError(f"{field}.{label} must be a non-negative integer")
+            if end <= start or end - start != len(excerpt):
+                raise ValueError(f"{field} character offsets do not match excerpt length")
+            if line_start < 1 or line_end < line_start:
+                raise ValueError(f"{field} line offsets are invalid")
+            normalised.append({
+                "excerpt": excerpt, "char_start": start, "char_end": end,
+                "line_start": line_start, "line_end": line_end,
+            })
+        return normalised
+
+    concepts = result.get("concepts")
+    if not isinstance(concepts, list):
+        raise ValueError("concepts must be a list")
+    for item in concepts:
+        if not isinstance(item, dict):
+            raise ValueError("each concept must be an object")
+        item["name"] = _text(item.get("name"), "concept.name")
+        item["description"] = _text(item.get("description"), "concept.description")
+        category = _text(item.get("category"), "concept.category")
+        if category not in CONCEPT_CATEGORIES:
+            raise ValueError("unsupported extracted concept category")
+        item["category"] = category
+        item["confidence"] = _number(item.get("confidence"), "concept.confidence", minimum=0.0)
+        if item["confidence"] > 1:
+            raise ValueError("concept confidence must not exceed 1")
+        item["evidence"] = validate_evidence(item.get("evidence"), "concept.evidence")
+        _number(item.get("chunk_index"), "concept.chunk_index", minimum=0.0)
+
+    claims = result.get("claims")
+    if not isinstance(claims, list):
+        raise ValueError("claims must be a list")
+    claim_types = {"descriptive", "prescriptive", "performance", "causal", "opinion", "other"}
+    stances = {"positive", "negative", "neutral", "mixed"}
+    support_levels = {"direct", "inferred", "unclear"}
+    for item in claims:
+        if not isinstance(item, dict):
+            raise ValueError("each claim must be an object")
+        item["statement"] = _text(item.get("statement"), "claim.statement")
+        if item.get("claim_type") not in claim_types:
+            raise ValueError("unsupported claim_type")
+        if item.get("stance") not in stances:
+            raise ValueError("unsupported claim stance")
+        if item.get("support_level") not in support_levels:
+            raise ValueError("unsupported claim support_level")
+        item["confidence"] = _number(item.get("confidence"), "claim.confidence", minimum=0.0)
+        if item["confidence"] > 1:
+            raise ValueError("claim confidence must not exceed 1")
+        item["caveats"] = _text_list(item.get("caveats", []), "claim.caveats")
+        item["evidence"] = validate_evidence(item.get("evidence"), "claim.evidence")
+        if item.get("verification_status") != "not_independently_verified":
+            raise ValueError("extracted claims must remain not_independently_verified")
+        _number(item.get("chunk_index"), "claim.chunk_index", minimum=0.0)
+
+    rule_types = {"context", "setup", "entry", "exit", "risk", "filter", "execution"}
+    rules = result.get("candidate_rules")
+    if not isinstance(rules, list):
+        raise ValueError("candidate_rules must be a list")
+    for item in rules:
+        if not isinstance(item, dict):
+            raise ValueError("each candidate rule must be an object")
+        item["name"] = _text(item.get("name"), "candidate_rule.name")
+        item["statement"] = _text(item.get("statement"), "candidate_rule.statement")
+        if item.get("rule_type") not in rule_types:
+            raise ValueError("unsupported candidate rule type")
+        item["conditions"] = _text_list(item.get("conditions", []), "candidate_rule.conditions")
+        item["missing_details"] = _text_list(
+            item.get("missing_details", []), "candidate_rule.missing_details"
+        )
+        item["confidence"] = _number(
+            item.get("confidence"), "candidate_rule.confidence", minimum=0.0
+        )
+        if item["confidence"] > 1:
+            raise ValueError("candidate rule confidence must not exceed 1")
+        item["evidence"] = validate_evidence(item.get("evidence"), "candidate_rule.evidence")
+        if item.get("execution_status") != "not_executable":
+            raise ValueError("extracted candidate rules must remain not_executable")
+        _number(item.get("chunk_index"), "candidate_rule.chunk_index", minimum=0.0)
+
+    uncertainties = result.get("uncertainties")
+    if not isinstance(uncertainties, list):
+        raise ValueError("uncertainties must be a list")
+    for item in uncertainties:
+        if not isinstance(item, dict):
+            raise ValueError("each uncertainty must be an object")
+        item["topic"] = _text(item.get("topic"), "uncertainty.topic")
+        item["reason"] = _text(item.get("reason"), "uncertainty.reason")
+        item["evidence"] = validate_evidence(
+            item.get("evidence", []), "uncertainty.evidence", required=False
+        )
+        _number(item.get("chunk_index"), "uncertainty.chunk_index", minimum=0.0)
+
+    contradictions = result.get("contradictions")
+    if not isinstance(contradictions, list):
+        raise ValueError("contradictions must be a list")
+    for item in contradictions:
+        if not isinstance(item, dict):
+            raise ValueError("each contradiction must be an object")
+        a, b = item.get("claim_a_index"), item.get("claim_b_index")
+        for value in (a, b):
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise ValueError("contradiction indices must be non-negative integers")
+        if a == b or a >= len(claims) or b >= len(claims):
+            raise ValueError("contradiction indices must reference two different extracted claims")
+        item["explanation"] = _text(item.get("explanation"), "contradiction.explanation")
+        _number(item.get("chunk_index"), "contradiction.chunk_index", minimum=0.0)
+
+    result["created_at"] = _timestamp(result.get("created_at", utc_now_iso()), "created_at")
+    _json_value(result, "extraction")
+    return result

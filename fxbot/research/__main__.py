@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from .governance import assess_promotion
-from .ingest import import_local_file, import_webpage
+from .ingest import import_local_file, import_webpage\nfrom .extraction import extract_source\nfrom .providers import provider_from_env
 from .models import SOURCE_TYPES, can_process_source, validate_candidate
 from .store import research_status, save_record
 
@@ -87,7 +87,7 @@ def build_parser() -> argparse.ArgumentParser:
     candidate_add = candidate_sub.add_parser("add", help="validate and register a candidate JSON file")
     candidate_add.add_argument("file")
 
-    experiment = sub.add_parser("experiment", help="register and screen experiment reports")
+    extract = sub.add_parser("extract", help="extract evidence-linked knowledge from an imported source")\n    extract.add_argument("source_id", help="registered source ID")\n    extract.add_argument("--base-url", help="OpenAI-compatible API base URL; otherwise KFX_LLM_BASE_URL")\n    extract.add_argument("--model", help="model name; otherwise KFX_LLM_MODEL")\n    extract.add_argument("--timeout", type=float, default=None)\n    extract.add_argument("--chunk-chars", type=int, default=10000)\n\n    experiment = sub.add_parser("experiment", help="register and screen experiment reports")
     experiment_sub = experiment.add_subparsers(dest="experiment_command", required=True)
     experiment_add = experiment_sub.add_parser("add", help="register an experiment JSON file")
     experiment_add.add_argument("file")
@@ -154,7 +154,7 @@ def main(argv: list[str] | None = None) -> int:
             _print(result)
             return 0
 
-        if args.command == "candidate":
+        if args.command == "extract":\n            provider = provider_from_env(\n                base_url=args.base_url, model=args.model, timeout=args.timeout\n            )\n            _print(extract_source(root, args.source_id, provider, chunk_chars=args.chunk_chars))\n            return 0\n\n        if args.command == "candidate":
             record = validate_candidate(_read_json(args.file))
             if args.candidate_command == "validate":
                 _print({

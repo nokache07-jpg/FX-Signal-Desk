@@ -8,14 +8,14 @@ import tempfile
 from pathlib import Path
 from typing import Any, Mapping
 
-from .models import validate_candidate, validate_concept, validate_experiment, validate_source
+from .models import validate_candidate, validate_concept, validate_experiment, validate_extraction, validate_source
 
 
 VALIDATORS = {
     "sources": ("source_id", validate_source),
     "concepts": ("concept_id", validate_concept),
     "candidates": ("candidate_id", validate_candidate),
-    "experiments": ("experiment_id", validate_experiment),
+    "experiments": ("experiment_id", validate_experiment),\n    "extractions": ("extraction_id", validate_extraction),
 }
 _SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 
@@ -43,7 +43,7 @@ def _check_references(root: str | Path, collection: str, record: Mapping[str, An
             [("sources", item) for item in record.get("source_ids", [])]
             + [("concepts", item) for item in record.get("concept_ids", [])]
         )
-    elif collection == "experiments":
+    elif collection == "extractions":\n        source = load_record(root, "sources", record["source_id"])\n        if source.get("content_sha256") != record["source_sha256"]:\n            raise ValueError("extraction source hash does not match the registered source")\n        references = []\n    elif collection == "experiments":
         candidate_id = record["candidate_id"]
         try:
             candidate = load_record(root, "candidates", candidate_id)
@@ -158,6 +158,6 @@ def research_status(root: str | Path = ".research") -> dict[str, Any]:
         "root": str(Path(root)),
         "counts": counts,
         "candidate_statuses": status_counts,
-        "source_ingestion_statuses": ingestion_counts,
+        "source_ingestion_statuses": ingestion_counts,\n        "extraction_statuses": {\n            status: sum(1 for item in list_records(root, "extractions") if item["status"] == status)\n            for status in sorted({item["status"] for item in list_records(root, "extractions")})\n        },
         "note": "Stored knowledge and experiments are evidence records, not proof of profitability.",
     }
