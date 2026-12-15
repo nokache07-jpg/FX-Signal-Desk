@@ -111,33 +111,52 @@ def test_extraction_rejects_sources_without_processing_permission(tmp_path):
 
 
 def test_extraction_persists_across_chunks_and_offsets_contradictions(tmp_path):
-    first = "The setup is valid only after confirmation.\n"
-    second = "The setup is valid before confirmation.\n"
-    source_id, _ = make_source(tmp_path, first + second)
-    first_output = output_for("")
-    first_output["claims"][0]["statement"] = "The setup is valid only after confirmation."
-    first_output["claims"][0]["evidence"] = ["The setup is valid only after confirmation."]
-    first_output["contradictions"] = [{"claim_a_index": 0, "claim_b_index": 1, "explanation": "The statements disagree."}]
-    second_output = output_for("")
-    second_output["claims"][0]["statement"] = "The setup is valid before confirmation."
-    second_output["claims"][0]["evidence"] = ["The setup is valid before confirmation."]
-    second_output["concepts"] = []
-    second_output["candidate_rules"] = []
-    second_output["uncertainties"] = []
+    first = (
+        "The setup is valid only after confirmation.\n"
+        "The setup is valid before confirmation.\n"
+    )
+    source_file = tmp_path / "lesson.txt"
+    source_file.write_text(first + ("x" * 600), encoding="utf-8")
+    imported = import_local_file(
+        source_file, root=tmp_path / ".research", source_type="transcript"
+    )
+    source_id = imported["source_id"]
+
+    first_output = {
+        "concepts": [],
+        "claims": [
+            {
+                "statement": "The setup is valid only after confirmation.",
+                "claim_type": "prescriptive", "stance": "positive",
+                "support_level": "direct", "confidence": 0.9, "caveats": [],
+                "evidence": ["The setup is valid only after confirmation."],
+            },
+            {
+                "statement": "The setup is valid before confirmation.",
+                "claim_type": "prescriptive", "stance": "positive",
+                "support_level": "direct", "confidence": 0.9, "caveats": [],
+                "evidence": ["The setup is valid before confirmation."],
+            },
+        ],
+        "candidate_rules": [],
+        "uncertainties": [],
+        "contradictions": [{
+            "claim_a_index": 0, "claim_b_index": 1,
+            "explanation": "The statements disagree about whether confirmation is required.",
+        }],
+    }
+    second_output = {
+        "concepts": [], "claims": [], "candidate_rules": [],
+        "uncertainties": [], "contradictions": [],
+    }
     provider = FakeProvider([first_output, second_output])
 
-    # 500 chars is the minimum; two chunks are forced by a deliberately long separator.
-    content = (tmp_path / "lesson.txt")
-    content.write_text(first + ("x" * 520) + "\n\n" + second)
-    imported = import_local_file(content, root=tmp_path / ".research", source_type="transcript")
-    source_id = imported["source_id"]
-    # Use a large enough chunk to keep the first claim separate from the second.
     result = extract_source(str(tmp_path / ".research"), source_id, provider, chunk_chars=500)
     record = load_record(tmp_path / ".research", "extractions", result["extraction_id"])
+    assert record["chunk_count"] == 2
     assert len(record["claims"]) == 2
     assert record["contradictions"][0]["claim_a_index"] == 0
     assert record["contradictions"][0]["claim_b_index"] == 1
-
 
 def test_extraction_validator_rejects_review_or_execution_promotion():
     evidence = [{"excerpt": "quote", "char_start": 0, "char_end": 5, "line_start": 1, "line_end": 1}]
