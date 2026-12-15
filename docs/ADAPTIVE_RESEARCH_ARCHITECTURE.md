@@ -10,7 +10,7 @@ The current K-SMC scanner and its Telegram delivery path remain intact during th
 
 ### 1. Research plane
 
-1. **Source registry** — records videos, articles, papers, books, datasets and user-provided material with stable IDs, attribution, timestamps and documented processing permissions.
+1. **Source acquisition and registry** — imports user-provided transcripts and supported local documents, plus explicitly permitted public HTTPS HTML/text pages. It records stable IDs, attribution, hashes and processing permissions. It does not yet fetch video/audio transcripts from platforms.
 2. **Knowledge extraction** — converts permitted source material into attributed concepts, claims and evidence excerpts. Conflicting claims must remain visible; extraction confidence is not proof.
 3. **Strategy specification** — translates ideas into versioned, structured hypotheses covering market context, setup, entry, risk, exits and invalidation. Natural-language notes are not treated as executable code.
 4. **Strategy lab** — runs repeatable experiments using historical data and realistic spread, slippage and commission assumptions.
@@ -31,7 +31,7 @@ The first implementation adds:
 - a conservative experiment screen for sample size, expectancy, profit factor, drawdown, transaction costs, look-ahead checks and walk-forward checks;
 - a CLI for registering sources/candidates/experiments and checking the registry.
 
-This foundation does not yet fetch YouTube transcripts, crawl websites, call a language model, compile strategy rules or change live signal decisions. Those are later milestones and need real source adapters, permissions, an extraction provider and a tested strategy execution interface.
+The source-acquisition layer now imports user-supplied TXT/Markdown/CSV/JSON/SRT/VTT/HTML/DOCX and text-based PDF files (PDF extraction requires optional pypdf and performs no OCR). It can fetch public HTTPS HTML/plain-text pages only when the operator explicitly records an applicable processing permission. It rejects redirects, non-public destinations, non-text responses and oversized downloads. It does not log in, bypass paywalls, download video/audio, or obtain platform captions automatically. Imported text is stored in a Git-ignored local content store; dynamic source metadata and research records are also Git-ignored by default. This milestone still does not call a language model, compile strategy rules or change live signal decisions.
 
 ## Research integrity rules
 
@@ -55,7 +55,7 @@ This foundation does not yet fetch YouTube transcripts, crawl websites, call a l
 | Attributed concept registry | Foundation added |
 | Structured strategy candidate registry | Foundation added; K-SMC baseline registered |
 | Experiment records and screening gate | Foundation added |
-| Video/web ingestion and transcript processing | Not implemented |
+| Local transcript/document import and permission-gated HTTPS text-page import | Implemented; platform video/audio transcript fetching is not implemented |
 | AI concept extraction and conflict analysis | Not implemented |
 | Strategy compiler / execution adapters | Not implemented |
 | Automated experiment orchestration | Not implemented |
@@ -64,7 +64,7 @@ This foundation does not yet fetch YouTube transcripts, crawl websites, call a l
 
 ## Next milestones
 
-1. **Source ingestion adapters:** import user-provided transcripts/files and permitted public source metadata; add robust retries, deduplication and source attribution.
+1. **Source acquisition:** first adapters are implemented for local documents/transcripts and permission-gated HTTPS text pages. Platform-specific video/audio transcript adapters remain future work.
 2. **Knowledge extraction:** connect an explicitly configured model/provider, request structured outputs, store evidence spans and flag conflicts for review.
 3. **Strategy DSL and adapters:** define a safe, typed rule language and compile only supported features into executable candidate adapters.
 4. **Experiment orchestration:** evaluate strategy versions on chronologically separated data, with cost models, walk-forward tests and immutable reports.
@@ -75,6 +75,8 @@ This foundation does not yet fetch YouTube transcripts, crawl websites, call a l
 
     python -m fxbot.research status
     python -m fxbot.research source add --type video --title "Example lesson" --locator "https://example.com/video" --permission unknown
+    python -m fxbot.research source import-file --file lesson.vtt --type transcript
+    python -m fxbot.research source import-url --url https://example.com/article --permission open_license
     python -m fxbot.research candidate validate candidate.json
     python -m fxbot.research experiment gate experiment.json
 

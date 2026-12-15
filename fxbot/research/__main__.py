@@ -15,7 +15,8 @@ from pathlib import Path
 from typing import Any
 
 from .governance import assess_promotion
-from .models import can_process_source, validate_candidate
+from .ingest import import_local_file, import_webpage
+from .models import SOURCE_TYPES, can_process_source, validate_candidate
 from .store import research_status, save_record
 
 
@@ -56,6 +57,28 @@ def build_parser() -> argparse.ArgumentParser:
     add_source.add_argument("--published-at")
     add_source.add_argument("--language")
     add_source.add_argument("--notes")
+
+    import_file = source_sub.add_parser("import-file", help="import a user-provided text/document/transcript file")
+    import_file.add_argument("--file", required=True)
+    import_file.add_argument("--type", dest="source_type", default="transcript", choices=sorted(SOURCE_TYPES))
+    import_file.add_argument("--title")
+    import_file.add_argument("--creator")
+    import_file.add_argument("--language")
+    import_file.add_argument("--max-bytes", type=int, default=5 * 1024 * 1024)
+
+    import_url = source_sub.add_parser("import-url", help="register or import a public HTTPS webpage")
+    import_url.add_argument("--url", required=True)
+    import_url.add_argument(
+        "--permission",
+        default="unknown",
+        choices=["unknown", "public_domain", "open_license", "licensed", "permission_granted", "restricted", "user_provided"],
+        help="must accurately reflect your permission to process the page; unknown only registers metadata",
+    )
+    import_url.add_argument("--title")
+    import_url.add_argument("--creator")
+    import_url.add_argument("--language")
+    import_url.add_argument("--timeout", type=float, default=12)
+    import_url.add_argument("--max-bytes", type=int, default=2 * 1024 * 1024)
 
     candidate = sub.add_parser("candidate", help="validate or register strategy candidates")
     candidate_sub = candidate.add_subparsers(dest="candidate_command", required=True)
@@ -102,6 +125,33 @@ def main(argv: list[str] | None = None) -> int:
                 "source_id": path.stem,
                 "processing_allowed": can_process_source(record | {"source_id": path.stem}),
             })
+            return 0
+
+        if args.command == "source" and args.source_command == "import-file":
+            result = import_local_file(
+                args.file,
+                root=root,
+                source_type=args.source_type,
+                title=args.title,
+                creator=args.creator,
+                language=args.language,
+                max_bytes=args.max_bytes,
+            )
+            _print(result)
+            return 0
+
+        if args.command == "source" and args.source_command == "import-url":
+            result = import_webpage(
+                args.url,
+                root=root,
+                processing_permission=args.permission,
+                title=args.title,
+                creator=args.creator,
+                language=args.language,
+                timeout=args.timeout,
+                max_bytes=args.max_bytes,
+            )
+            _print(result)
             return 0
 
         if args.command == "candidate":

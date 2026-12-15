@@ -7,3 +7,11 @@ reports/
 history/
 trading.json
 *.local.json
+
+# User research documents and derived knowledge stay local by default.
+.research/content/
+.research/sources/
+.research/concepts/
+.research/experiments/
+.research/candidates/*
+!.research/candidates/kfx_smc_baseline_v1.json

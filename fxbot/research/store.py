@@ -144,6 +144,11 @@ def list_records(root: str | Path, collection: str) -> list[dict[str, Any]]:
 
 def research_status(root: str | Path = ".research") -> dict[str, Any]:
     counts = {name: len(list_records(root, name)) for name in VALIDATORS}
+    source_records = list_records(root, "sources")
+    ingestion_counts: dict[str, int] = {}
+    for source in source_records:
+        status = source.get("ingestion_status", "registered")
+        ingestion_counts[status] = ingestion_counts.get(status, 0) + 1
     candidates = list_records(root, "candidates")
     status_counts: dict[str, int] = {}
     for candidate in candidates:
@@ -153,5 +158,6 @@ def research_status(root: str | Path = ".research") -> dict[str, Any]:
         "root": str(Path(root)),
         "counts": counts,
         "candidate_statuses": status_counts,
+        "source_ingestion_statuses": ingestion_counts,
         "note": "Stored knowledge and experiments are evidence records, not proof of profitability.",
     }
