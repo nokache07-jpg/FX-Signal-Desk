@@ -14,7 +14,7 @@ from .models import validate_candidate, validate_concept, validate_experiment, v
 VALIDATORS = {
     "sources": ("source_id", validate_source),
     "concepts": ("concept_id", validate_concept),
-    "candidates": ("strategy_id", validate_candidate),
+    "candidates": ("candidate_id", validate_candidate),
     "experiments": ("experiment_id", validate_experiment),
 }
 _SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
@@ -32,6 +32,38 @@ def _record_id(record: Mapping[str, Any], collection: str) -> str:
     if not isinstance(value, str) or not _SAFE_ID.fullmatch(value):
         raise ValueError(f"{field} is missing or unsafe")
     return value
+
+
+def _check_references(root: str | Path, collection: str, record: Mapping[str, Any]) -> None:
+    """Require every stored research dependency to exist and match its version."""
+    if collection == "concepts":
+        references = [("sources", item) for item in record.get("source_ids", [])]
+    elif collection == "candidates":
+        references = (
+            [("sources", item) for item in record.get("source_ids", [])]
+            + [("concepts", item) for item in record.get("concept_ids", [])]
+        )
+    elif collection == "experiments":
+        candidate_id = record["candidate_id"]
+        try:
+            candidate = load_record(root, "candidates", candidate_id)
+        except FileNotFoundError as exc:
+            raise ValueError(f"experiment references missing candidate: {candidate_id}") from exc
+        if candidate["strategy_id"] != record["strategy_id"]:
+            raise ValueError("experiment strategy_id does not match its candidate")
+        if candidate["version"] != record["strategy_version"]:
+            raise ValueError("experiment strategy_version does not match its candidate")
+        references = []
+    else:
+        references = []
+
+    for target_collection, record_id in references:
+        try:
+            load_record(root, target_collection, record_id)
+        except FileNotFoundError as exc:
+            raise ValueError(
+                f"{collection} references missing {target_collection[:-1]}: {record_id}"
+            ) from exc
 
 
 def _atomic_json(path: Path, value: Mapping[str, Any]) -> None:
@@ -64,10 +96,13 @@ def save_record(
         raise ValueError(f"unknown research collection: {collection}")
     _, validator = VALIDATORS[collection]
     normalized = validator(record)
+    _check_references(root, collection, normalized)
     record_id = _record_id(normalized, collection)
     path = _directory(root, collection) / f"{record_id}.json"
-    if path.exists() and not overwrite:
-        raise FileExistsError(f"{collection} record already exists: {record_id}")
+    if path.exists() and (not overwrite or collection in {"candidates", "experiments"}):
+        raise FileExistsError(
+            f"{collection} record already exists: {record_id}; create a new versioned ID"
+        )
     _atomic_json(path, normalized)
     return path
 

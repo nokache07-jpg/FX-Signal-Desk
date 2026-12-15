@@ -27,6 +27,7 @@ def source_record(**overrides):
 
 def candidate_record(**overrides):
     record = {
+        "candidate_id": "candidate_alpha_v0_1_0",
         "strategy_id": "candidate_alpha",
         "name": "Candidate Alpha",
         "version": "0.1.0",
@@ -52,6 +53,7 @@ def candidate_record(**overrides):
 def experiment_record(**overrides):
     record = {
         "experiment_id": "exp_alpha_001",
+        "candidate_id": "candidate_alpha_v0_1_0",
         "strategy_id": "candidate_alpha",
         "strategy_version": "0.1.0",
         "dataset_id": "dukascopy-eurusd-2024-2026",
@@ -154,3 +156,23 @@ def test_store_is_atomic_validated_and_immutable_by_default(tmp_path):
 def test_store_rejects_path_traversal_ids():
     with pytest.raises(ValueError, match="unsupported characters"):
         validate_candidate(candidate_record(strategy_id="../outside"))
+
+
+def test_store_enforces_source_and_candidate_version_references(tmp_path):
+    source_path = save_record(tmp_path, "sources", source_record())
+    source_id = source_path.stem
+
+    candidate = candidate_record(source_ids=[source_id])
+    candidate_path = save_record(tmp_path, "candidates", candidate)
+    assert candidate_path.stem == "candidate_alpha_v0_1_0"
+
+    with pytest.raises(FileExistsError):
+        save_record(tmp_path, "candidates", candidate, overwrite=True)
+
+    missing_candidate = experiment_record(candidate_id="missing_candidate")
+    with pytest.raises(ValueError, match="missing candidate"):
+        save_record(tmp_path, "experiments", missing_candidate)
+
+    experiment = experiment_record()
+    experiment_path = save_record(tmp_path, "experiments", experiment)
+    assert experiment_path.stem == "exp_alpha_001"

@@ -27,6 +27,7 @@ The first implementation adds:
 - typed validation for source, concept, candidate and experiment records;
 - explicit processing-permission metadata for sources;
 - an atomic, file-based registry that can be reviewed and version-controlled;
+- immutable, version-keyed strategy candidates and experiments with referential integrity;
 - a conservative experiment screen for sample size, expectancy, profit factor, drawdown, transaction costs, look-ahead checks and walk-forward checks;
 - a CLI for registering sources/candidates/experiments and checking the registry.
 
@@ -35,7 +36,8 @@ This foundation does not yet fetch YouTube transcripts, crawl websites, call a l
 ## Research integrity rules
 
 - Publicly viewable does not automatically mean freely reusable. A source is not processable until its permission status is explicitly recorded as public domain, open-licensed, licensed, user-provided or permission-granted.
-- Every extracted concept must point to one or more source IDs and, where applicable, evidence excerpts with locations.
+- Every extracted concept must point to one or more registered source IDs and, where applicable, evidence excerpts with locations.
+- Strategy candidate versions are stored as distinct immutable records; experiments must identify the exact candidate version they tested.
 - AI-generated claims, strategy ideas and market-derived observations remain hypotheses until tested.
 - Training, validation and out-of-sample results must be separated chronologically. No result may be promoted from training performance alone.
 - Backtests must account for transaction costs and conservative fills. Tests for look-ahead and data leakage are mandatory.

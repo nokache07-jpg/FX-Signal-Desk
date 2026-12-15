@@ -64,6 +64,7 @@ def assess_promotion(
 
     return {
         "experiment_id": result["experiment_id"],
+        "candidate_id": result["candidate_id"],
         "strategy_id": result["strategy_id"],
         "eligible_for_independent_review": not reasons,
         "reasons": reasons,

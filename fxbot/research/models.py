@@ -218,6 +218,9 @@ def validate_candidate(record: Mapping[str, Any]) -> dict[str, Any]:
         raise ValueError("candidate record must be an object")
     result = dict(record)
     result["schema_version"] = SCHEMA_VERSION
+    result["candidate_id"] = _text(result.get("candidate_id"), "candidate_id")
+    if not ID_PATTERN.fullmatch(result["candidate_id"]):
+        raise ValueError("candidate_id contains unsupported characters")
     result["strategy_id"] = _text(result.get("strategy_id"), "strategy_id")
     if not ID_PATTERN.fullmatch(result["strategy_id"]):
         raise ValueError("strategy_id contains unsupported characters")
@@ -243,6 +246,8 @@ def validate_candidate(record: Mapping[str, Any]) -> dict[str, Any]:
     result["timeframes"] = timeframes
     result["source_ids"] = _text_list(result.get("source_ids", []), "source_ids")
     result["concept_ids"] = _text_list(result.get("concept_ids", []), "concept_ids")
+    if result["origin"] == "source_derived" and not result["source_ids"]:
+        raise ValueError("source_derived candidates must cite at least one source")
     rule_spec = result.get("rule_spec")
     if not isinstance(rule_spec, dict):
         raise ValueError("rule_spec must be a JSON object")
@@ -267,10 +272,12 @@ def validate_experiment(record: Mapping[str, Any]) -> dict[str, Any]:
         raise ValueError("experiment record must be an object")
     result = dict(record)
     result["schema_version"] = SCHEMA_VERSION
-    for field in ("experiment_id", "strategy_id", "strategy_version", "dataset_id", "symbol", "timeframe"):
+    for field in ("experiment_id", "candidate_id", "strategy_id", "strategy_version", "dataset_id", "symbol", "timeframe"):
         result[field] = _text(result.get(field), field)
     if not ID_PATTERN.fullmatch(result["experiment_id"]):
         raise ValueError("experiment_id contains unsupported characters")
+    if not ID_PATTERN.fullmatch(result["candidate_id"]):
+        raise ValueError("candidate_id contains unsupported characters")
     if result["timeframe"] not in TIMEFRAMES:
         raise ValueError("unsupported experiment timeframe")
     result["symbol"] = result["symbol"].upper().replace("/", "")
