@@ -76,7 +76,9 @@ The source-acquisition layer now imports user-supplied TXT/Markdown/CSV/JSON/SRT
     python -m fxbot.research status
     python -m fxbot.research source add --type video --title "Example lesson" --locator "https://example.com/video" --permission unknown
     python -m fxbot.research source import-file --file lesson.vtt --type transcript
-    python -m fxbot.research source import-url --url https://example.com/article --permission open_license\n    # Configure KFX_LLM_BASE_URL, KFX_LLM_MODEL and optionally KFX_LLM_API_KEY\n    python -m fxbot.research extract src_... 
+    python -m fxbot.research source import-url --url https://example.com/article --permission open_license
+    # Configure KFX_LLM_BASE_URL, KFX_LLM_MODEL and optionally KFX_LLM_API_KEY
+    python -m fxbot.research extract src_... 
     python -m fxbot.research candidate validate candidate.json
     python -m fxbot.research experiment gate experiment.json
 
