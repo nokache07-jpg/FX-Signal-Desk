@@ -193,7 +193,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         parser.error("unsupported command")
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
         print(f"[research] {type(exc).__name__}: {exc}", file=sys.stderr)
         return 2
 

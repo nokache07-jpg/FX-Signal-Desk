@@ -208,3 +208,52 @@ def test_provider_blocks_remote_plain_http_and_builds_chat_endpoint():
         OpenAICompatibleProvider("http://example.com/v1", "model")
     provider = OpenAICompatibleProvider("http://localhost:11434/v1/", "qwen2.5:3b")
     assert provider.endpoint == "http://localhost:11434/v1/chat/completions"
+
+
+
+def test_registry_rechecks_evidence_offsets_against_original_source(tmp_path):
+    source_id, _ = make_source(tmp_path)
+    provider = FakeProvider([output_for("")])
+    result = extract_source(str(tmp_path / ".research"), source_id, provider)
+    record = load_record(tmp_path / ".research", "extractions", result["extraction_id"])
+    evidence = record["claims"][0]["evidence"][0]
+    evidence["char_start"] += 1
+    evidence["char_end"] += 1
+
+    with pytest.raises(ValueError, match="offsets do not match source text"):
+        save_record(tmp_path / ".research", "extractions", record)
+
+
+def test_provider_parses_openai_compatible_json_completion(monkeypatch):
+    captured = {}
+
+    class FakeResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self, limit):
+            return json.dumps({
+                "choices": [{
+                    "message": {"content": json.dumps({"ok": True})}
+                }]
+            }).encode("utf-8")
+
+    def fake_urlopen(request, timeout):
+        captured["url"] = request.full_url
+        captured["auth"] = request.get_header("Authorization")
+        captured["timeout"] = timeout
+        captured["payload"] = json.loads(request.data.decode("utf-8"))
+        return FakeResponse()
+
+    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    provider = OpenAICompatibleProvider(
+        "https://api.example.test/v1", "test-model", api_key="test-token", timeout=7
+    )
+    assert provider.complete_json("system", "user") == {"ok": True}
+    assert captured["url"] == "https://api.example.test/v1/chat/completions"
+    assert captured["auth"] == "Bearer test-token"
+    assert captured["timeout"] == 7
+    assert captured["payload"]["response_format"] == {"type": "json_object"}

@@ -48,6 +48,23 @@ def _check_references(root: str | Path, collection: str, record: Mapping[str, An
         source = load_record(root, "sources", record["source_id"])
         if source.get("content_sha256") != record["source_sha256"]:
             raise ValueError("extraction source hash does not match the registered source")
+        from .content import load_source_content
+
+        source_text = load_source_content(root, source)
+        for section in ("concepts", "claims", "candidate_rules", "uncertainties"):
+            for item in record.get(section, []):
+                for evidence in item.get("evidence", []):
+                    start, end = evidence["char_start"], evidence["char_end"]
+                    excerpt = evidence["excerpt"]
+                    if source_text[start:end] != excerpt:
+                        raise ValueError("extraction evidence offsets do not match source text")
+                    expected_start_line = source_text.count("\n", 0, start) + 1
+                    expected_end_line = source_text.count("\n", 0, max(start, end - 1)) + 1
+                    if (
+                        evidence["line_start"] != expected_start_line
+                        or evidence["line_end"] != expected_end_line
+                    ):
+                        raise ValueError("extraction evidence line offsets do not match source text")
         references = []
     elif collection == "experiments":
         candidate_id = record["candidate_id"]

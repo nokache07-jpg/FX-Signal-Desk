@@ -10,6 +10,7 @@ from .models import (
     validate_candidate,
     validate_concept,
     validate_experiment,
+    validate_extraction,
     validate_source,
 )
 from .store import list_records, load_record, research_status, save_record
@@ -28,6 +29,7 @@ __all__ = [
     "validate_candidate",
     "validate_concept",
     "validate_experiment",
+    "validate_extraction",
     "validate_source",
     "list_records",
     "load_record",
